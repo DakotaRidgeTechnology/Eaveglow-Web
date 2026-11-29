@@ -4,7 +4,7 @@ import { currentPeriod, defaultAutopilot, describeMonthDay, seasonPeriods } from
 import { byUpcoming, describeDays } from '../engine/holidays';
 import { UpdateInfo, checkForUpdate } from '../engine/updates';
 import { getTheme, nextTheme, setTheme, themeIcon, themeLabel } from '../theme';
-import { builtinLooks, holidayGroups, lookCategories, lookPreviewColors, previewColorsFor } from '../engine/library';
+import { builtinLooks, holidayGroups, lookCategories, teamGroups, lookPreviewColors, previewColorsFor } from '../engine/library';
 import { CUSTOM_CATEGORY, Look, isBuiltIn } from '../engine/model';
 import { Chip, Dialog, GradientBar, Header, StripPreview, Swatch } from './common';
 
@@ -18,6 +18,7 @@ const describeRemaining = (seconds: number) => {
   return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');
 };
 const HOLIDAYS = 'Holidays';
+const NFL = 'NFL';
 
 export function Home() {
   const { snapshot, offline, settings, refresh, applyLook, setLights, toast, go, store, saveSchedule } = useApp();
@@ -51,7 +52,7 @@ export function Home() {
     (l) =>
       (showHidden || !hidden.has(l.id)) &&
       (category === ALL || (l.category ?? CUSTOM_CATEGORY) === category) &&
-      (category !== HOLIDAYS || !holiday || l.group === holiday) &&
+      ((category !== HOLIDAYS && category !== NFL) || !holiday || l.group === holiday) &&
       (!q || l.name.toLowerCase().includes(q)),
   );
   const upcoming = useMemo(() => byUpcoming(holidayGroups), []);
@@ -67,7 +68,11 @@ export function Home() {
       ? upcoming
           .map((u) => ({ ...u, looks: shown.filter((l) => l.group === u.group.id) }))
           .filter((s) => s.looks.length)
-      : null;
+      : category === NFL && !holiday
+        ? teamGroups
+            .map((g) => ({ group: { ...g, emoji: '🏈' }, days: null as number | null, looks: shown.filter((l) => l.group === g.id) }))
+            .filter((s) => s.looks.length)
+        : null;
   const auto = settings.autopilot;
   const autoOn = !!auto?.enabled && settings.schedule.enabled;
   const period = useMemo(() => (autoOn ? currentPeriod(seasonPeriods(auto!, holidayGroups).periods) : undefined), [auto, autoOn]);
@@ -265,7 +270,7 @@ export function Home() {
       <div class="chips scroll">
         {categories.map((c) => (
           <Chip key={c} selected={c === category} onClick={() => pickCategory(c)}>
-            {c === HOLIDAYS ? '🎉 ' : ''}
+            {c === HOLIDAYS ? '🎉 ' : c === NFL ? '🏈 ' : ''}
             {c}
           </Chip>
         ))}
@@ -281,6 +286,16 @@ export function Home() {
             <Chip key={group.id} selected={holiday === group.id} onClick={() => setHoliday(holiday === group.id ? undefined : group.id)}>
               {group.emoji} {group.name}
               {days !== null && days <= 60 && <small> · {describeDays(days)}</small>}
+            </Chip>
+          ))}
+        </div>
+      )}
+
+      {category === NFL && (
+        <div class="chips scroll holidays">
+          {teamGroups.map((g) => (
+            <Chip key={g.id} selected={holiday === g.id} onClick={() => setHoliday(holiday === g.id ? undefined : g.id)}>
+              {g.name}
             </Chip>
           ))}
         </div>

@@ -1,6 +1,6 @@
 // Writes a Schedule to the controller, replacing all of its timers (port of
 // lib/app/schedule_service.dart; see docs/architecture.md → Scheduling).
-import { Period, rotationDays } from './autopilot';
+import { MonthDay, Period, rotationDays } from './autopilot';
 import { SHIFT_HOUR, SHIFT_PREFIX, shiftPlan, shiftPresetName, shiftState, todaysShift } from './rotation';
 import { Schedule } from './model';
 import { DatedPreset, SeasonalOn, capabilitiesFor, compileSchedule } from './scheduleCompiler';
@@ -55,6 +55,17 @@ export interface SeasonInput {
   resave: boolean;
 }
 
+/** Game days: the team's look at the normal on-time on these dates. */
+export interface GameDayInput {
+  lookId: string;
+  name: string;
+  days: MonthDay[];
+  stateFor: (lookId: string) => Promise<object>;
+  resave: boolean;
+}
+
+export const GAME_DAY_PREFIX = 'Eaveglow game day: ';
+
 export async function applySchedule(
   client: WledClient,
   schedule: Schedule,
@@ -64,6 +75,7 @@ export async function applySchedule(
   seasons?: SeasonInput,
   /** Lights in the spacing repeat when the lit lights move each day (1 = off). */
   rotation = 1,
+  gameDays?: GameDayInput,
 ): Promise<ScheduleResult> {
   const snap = await client.fetchSnapshot();
   const caps = capabilitiesFor(snap.info.ver, snap.info.arch);
@@ -95,6 +107,24 @@ export async function applySchedule(
     const ids = await ensureShiftPresets(client, rotation, snap.info.maxSegments, now);
     timers = [...timers, ...plan.map((p) => ({ en: 1, hour: SHIFT_HOUR, min: 0, macro: ids.get(p.shift) ?? 0, dow: p.dow, start: { mon: 1, day: 1 }, end: { mon: 12, day: 31 } }))];
   }
+  // Game days go last: when several timers fire in the same minute WLED
+  // applies the last one (checkTimers → applyPreset only records it), so the
+  // team's look wins over the season look at the on-time.
+  let gameDaysWritten = false;
+  if (gameDays?.days.length) {
+    const on = schedule.enabled ? schedule.windows.find((w) => w.enabled)?.on : undefined;
+    if (!on) warnings.push('Game days need "Automatic on & off" with at least one time turned on.');
+    else if (caps.legacy) warnings.push('Game days need WLED 16.');
+    else {
+      if (timers.length + gameDays.days.length > caps.maxTimers) {
+        return { errors: [`Game days need ${gameDays.days.length} more WLED timers, but your controller allows ${caps.maxTimers}. Turn off some seasons or times.`], warnings };
+      }
+      const id = await ensureGameDayPreset(client, gameDays, snap.info.maxSegments);
+      const [hour, min] = on.kind === 'clock' ? [on.hour, on.minute] : [on.kind === 'sunrise' ? 255 : 254, on.offset];
+      timers = [...timers, ...gameDays.days.map((d) => ({ en: 1, hour, min, macro: id, dow: 0x7f, start: { ...d }, end: { ...d } }))];
+      gameDaysWritten = true;
+    }
+  }
   const tz = timezoneFor(timezone, utcOffsetMinutes);
   if (!tz.exact) {
     warnings.push(`WLED doesn't know your time zone (${timezone}), so it uses a fixed UTC offset. Save the schedule again after daylight saving time changes.`);
@@ -109,6 +139,7 @@ export async function applySchedule(
   });
   if (!seasons) await deleteSeasonPresets(client);
   if (!rotate) await deletePresetsNamed(client, SHIFT_PREFIX);
+  if (!gameDaysWritten) await deletePresetsNamed(client, GAME_DAY_PREFIX);
   // WLED recalculates sunrise/sunset when its clock jumps ≥60 s: nudge it.
   if (loc) {
     await client.setTime(new Date(now.getTime() - 61000));
@@ -138,6 +169,34 @@ async function ensureShiftPresets(client: WledClient, period: number, maxSegment
   for (const [name, id] of existing) if (!wanted.has(name)) await client.setState({ pdel: id });
   await client.setState(shiftState(todaysShift(period, now), maxSegments));
   return ids;
+}
+
+/** One preset with the team's look ("Eaveglow game day: …"); saving it shows
+ * it, so the lights are put back afterwards. */
+async function ensureGameDayPreset(client: WledClient, g: GameDayInput, maxSegments: number): Promise<number> {
+  const presets = await client.fetchPresets();
+  const name = GAME_DAY_PREFIX + g.name;
+  let id: number | undefined;
+  for (const [pid, p] of Object.entries(presets)) {
+    if (!p?.n?.startsWith(GAME_DAY_PREFIX)) continue;
+    if (p.n === name && id === undefined) id = Number(pid);
+    else await client.setState({ pdel: Number(pid) });
+  }
+  if (id !== undefined && !g.resave) return id;
+  id ??= freePresetIds(presets, 1)[0];
+  if (id === undefined) throw new WledError('Your controller has no free preset slots for game days. Delete a preset in WLED and try again.');
+  const before = await client.fetchState();
+  try {
+    const state: any = await g.stateFor(g.lookId);
+    const seg = [...(state.seg ?? [])];
+    for (let i = seg.length; i < maxSegments; i++) seg.push({ id: i, stop: 0 });
+    await client.setState({ ...state, seg, on: true, psave: id, n: name, o: true });
+  } finally {
+    const seg: object[] = before.seg.map((s) => ({ ...s }));
+    for (let i = seg.length; i < maxSegments; i++) seg.push({ id: i, stop: 0 });
+    await client.setState({ on: before.on, bri: before.bri, seg });
+  }
+  return id;
 }
 
 async function deletePresetsNamed(client: WledClient, prefix: string) {

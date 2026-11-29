@@ -4,6 +4,7 @@ import { Autopilot, datesFingerprint, seasonPeriods } from './engine/autopilot';
 import { builtinLooks, holidayGroups } from './engine/library';
 import { Look, Schedule, WledSnapshot, WledState } from './engine/model';
 import { PropSync, describeFailures, restoreState } from './engine/propSync';
+import { fetchGames, gameDaysFingerprint, needsCheck, upcomingGameDays } from './engine/gameDays';
 import { rotationPeriod, todaysShift } from './engine/rotation';
 import { ScheduleResult, applySchedule } from './engine/scheduleService';
 import { browserTimezone, browserUtcOffsetMinutes } from './engine/timezones';
@@ -193,6 +194,12 @@ export function App() {
       const findLook = (id: string) => looks.find((l) => l.id === id) ?? looks.find((l) => l.id === autopilot?.everydayLookId) ?? looks[0];
       const periods = plan?.periods.map((p) => ({ ...p, lookIds: [...new Set(p.lookIds.map((id) => findLook(id).id))] }));
       let snap: WledSnapshot | undefined;
+      // Game days: the team's look on the next few days it plays.
+      const game = store.settings.gameDay;
+      const gameLook = game?.enabled ? looks.find((l) => l.id === game.lookId) : undefined;
+      const gameDays = gameLook ? upcomingGameDays(game!.games) : [];
+      const gameInput = (stateFor: (id: string) => Promise<object>) =>
+        gameLook && gameDays.length ? { lookId: gameLook.id, name: gameLook.name, days: gameDays, stateFor, resave } : undefined;
       const r = await applySchedule(
         client,
         schedule,
@@ -206,6 +213,7 @@ export function App() {
           nameOf: (id) => findLook(id).name,
         },
         rotationPeriod(store.settings.layout),
+        gameInput(async (id) => (await lookState(findLook(id), (snap ??= await client.fetchSnapshot()), true)).state),
       );
       if (r.errors.length) return r;
       // The same schedule on every prop controller, with its own look presets.
@@ -215,12 +223,13 @@ export function App() {
           resave,
           stateFor: (id) => propSync.stateFor(c, props, findLook(id)),
           nameOf: (id) => findLook(id).name,
-        });
+        }, 1, gameInput((id) => propSync.stateFor(c, props, findLook(id))));
         if (pr.errors.length) throw new Error(pr.errors.join(' '));
       });
       const propProblems = describeFailures(propResults).map((m) => `The schedule wasn't saved on ${m}`);
       store.update('schedule', schedule);
       if (autopilot) store.update('autopilot', { ...autopilot, syncedDates: plan ? datesFingerprint(plan.periods) : undefined });
+      if (game) store.update('gameDay', { ...game, synced: gameLook ? gameDaysFingerprint(gameLook.id, gameDays) : undefined });
       void refresh();
       const skipped = plan?.skipped.length ? [`No date is known for ${plan.skipped.join(', ')} this year, so it was skipped.`] : [];
       return { errors: [], warnings: [...skipped, ...r.warnings, ...propProblems] };
@@ -233,13 +242,26 @@ export function App() {
   // dates computed today differ from the ones last written.
   const resync = useCallback(async () => {
     const { schedule, autopilot } = store.settings;
-    if (!schedule.enabled || !autopilot?.enabled) return;
-    if (datesFingerprint(seasonPeriods(autopilot, holidayGroups).periods) === autopilot.syncedDates) return;
+    // Game days: re-read the team's schedule now and then (opt-in), and move
+    // the next few game days onto the controller.
+    let game = store.settings.gameDay;
+    const look = game?.enabled ? builtinLooks.find((l) => l.id === game!.lookId) : undefined;
+    if (game && look?.team && needsCheck(game)) {
+      try {
+        game = { ...game, games: await fetchGames(look.team), checkedAt: new Date().toISOString() };
+        store.update('gameDay', game);
+      } catch {
+        // offline or ESPN changed: keep the games we have
+      }
+    }
+    const gameStale = !!look && schedule.enabled && gameDaysFingerprint(look.id, upcomingGameDays(game?.games)) !== game?.synced;
+    const autopilotStale = schedule.enabled && !!autopilot?.enabled && datesFingerprint(seasonPeriods(autopilot, holidayGroups).periods) !== autopilot.syncedDates;
+    if (!gameStale && !autopilotStale) return;
     try {
       const r = await saveSchedule(schedule, autopilot, false);
       if (r.errors.length) throw new Error(r.errors.join(' '));
     } catch (e) {
-      toast(`🗓 Couldn't update the autopilot dates on your lights: ${e instanceof Error ? e.message : e} Open Schedule and save to try again.`);
+      toast(`🗓 Couldn't update the dates on your lights: ${e instanceof Error ? e.message : e} Open Schedule and save to try again.`);
     }
   }, [store, saveSchedule, toast]);
 

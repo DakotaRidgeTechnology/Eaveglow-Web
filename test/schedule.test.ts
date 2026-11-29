@@ -214,3 +214,21 @@ describe('moving the lit lights each day (timers)', () => {
     expect(w.cfg.timers.ins.some((t: any) => t.hour === 12)).toBe(false);
   });
 });
+
+describe('game days (timers)', () => {
+  it("the team's look on each game day at Time 1's on-time, after the other timers, removed when off", async () => {
+    const w = fakeWled();
+    const games = { lookId: 'builtin.nfl_kc', name: 'Kansas City Red & Gold', days: [{ mon: 11, day: 30 }, { mon: 12, day: 7 }], resave: false, stateFor: async () => ({ seg: [{ id: 0, start: 0, stop: 300, fx: 0 }] }) };
+    const r = await applySchedule(w.client, evening, 'UTC', 0, at, undefined, 1, games);
+    expect(r.errors).toEqual([]);
+    const ins = w.cfg.timers.ins;
+    const preset = Object.entries(w.presets).find(([, p]: any) => p.n === 'Eaveglow game day: Kansas City Red & Gold')?.[0];
+    expect(preset).toBeDefined();
+    expect(ins.slice(-2)).toEqual([
+      { en: 1, hour: 19, min: 0, macro: Number(preset), dow: 127, start: { mon: 11, day: 30 }, end: { mon: 11, day: 30 } },
+      { en: 1, hour: 19, min: 0, macro: Number(preset), dow: 127, start: { mon: 12, day: 7 }, end: { mon: 12, day: 7 } },
+    ]);
+    await applySchedule(w.client, evening, 'UTC', 0, at);
+    expect(Object.values(w.presets).some((p: any) => p.n?.startsWith('Eaveglow game day: '))).toBe(false);
+  });
+});

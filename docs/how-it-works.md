@@ -205,3 +205,18 @@ each day" on, every LED takes a turn:
 - Turning it off removes the shift presets and timers. Needs WLED 16 (0.15 has too few timer slots).
 - Seam: if a segment's length isn't a multiple of the spacing, the wrap can put two lit LEDs close together at
   the segment's start on some days.
+
+## NFL looks and game days
+
+- 32 team-color looks (category "NFL", grouped by division, named by city and colors, not team nicknames).
+  Colors come from ESPN's team data, tuned for LEDs; black stays black (off), so black-and-color teams show their
+  color every other light. They're stored compactly in `library.json` (`nflTeams`) and expanded in `library.ts`.
+- Game day (Schedule page, off by default): the app reads the chosen team's schedule from ESPN's public, unofficial
+  JSON (`site.api.espn.com/…/nfl/teams/{abbr}/schedule`, plus `?seasontype=3` for playoffs; CORS `*`) when it's
+  opened, at most every 12 hours. That is the only request that leaves the network, and only when this is on.
+- The next 4 game days go to the controller (main and prop controllers): one preset with the team look
+  (`Eaveglow game day: …`) and one timer per game day at Time 1's on-time, with a one-day date range. They come
+  after the season timers: when several timers fire in the same minute, WLED applies the last one
+  (`checkTimers` → `applyPreset` only records the preset), so the team look wins. If the app isn't opened for a
+  few weeks, later games aren't written.
+- The build is near its 60 KB limit (terser minification now; ~1 KB to spare).

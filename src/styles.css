@@ -269,3 +269,6 @@ h3.section .link { font-size: 14px; font-weight: normal; color: var(--muted); }
 .generate input { flex: 1; min-width: 120px; }
 .banner.testing { display: grid; gap: 8px; }
 .banner.testing .row { flex-wrap: wrap; margin: 0; }
+.gameday fieldset { border: none; padding: 0; margin: 0; }
+.gameday select { width: 100%; margin-top: 6px; }
+.gameday .games { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }

@@ -178,8 +178,11 @@ export interface Look {
   emoji: string;
   layers: LookLayer[];
   category?: string;
-  /** Holiday id within the Holidays category (e.g. 'halloween'). */
+  /** Holiday id within the Holidays category (e.g. 'halloween'), or the
+   * division within NFL (e.g. 'afc_west'). */
   group?: string;
+  /** NFL looks: the team's abbreviation in ESPN's data (e.g. 'KC'), for game days. */
+  team?: string;
 }
 
 export const CUSTOM_CATEGORY = 'My Looks';
