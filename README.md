@@ -55,12 +55,14 @@ To update, rebuild and upload `eaveglow.htm.gz` again. Your settings are kept.
 
 ## Features
 
-- **Looks:** 171 looks (Everyday, Holidays, Bulbs, Party, Sports, Nature). Holidays are grouped by holiday,
+- **Looks:** 203 looks (Everyday, Holidays, Bulbs, Party, Sports, NFL, Nature). Holidays are grouped by holiday,
   sorted by which comes next, with a "coming up" card.
 - **Make your own look:** 94 effect styles, 66 colors plus any color, and 70 color themes. 27 of the themes are
   Eaveglow's own (★) and get installed on the controller as WLED custom palettes when first used.
 - **House zones and light spacing:** e.g. light every 4th LED, with a street-distance preview.
 - **Schedules:** several on/off windows, sunrise/sunset with offsets. Saving replaces WLED's timers.
+- **NFL and game days:** team-color looks for all 32 teams, by division. Pick your team and its look comes on
+  at the normal on-time on game days (schedule read from ESPN's public data while the app is open; off by default).
 - **A different look on each part of the house**, e.g. warm white on the garage while the roofline twinkles.
 - **Seasonal autopilot:** looks change by date for each holiday (a new look each night if you like), plus special
   dates such as game days and birthdays, and an everyday look the rest of the year.
@@ -76,8 +78,8 @@ To update, rebuild and upload `eaveglow.htm.gz` again. Your settings are kept.
 - **Shared settings:** settings live on the controller, so every phone sees the same setup.
 - **Backup:** download everything to your phone or computer and restore it later (House zones → Backup).
   WLED's own backup doesn't include it.
-- **Local only:** no cloud, account or subscription. The one optional exception is an update check, off by
-  default, that asks GitHub once a day for a newer version (House zones → About).
+- **Local only:** no cloud, account or subscription. The optional exceptions, both off by default: an update
+  check that asks GitHub once a day for a newer version (House zones → About), and the game-day schedule read.
 
 Sunrise/sunset needs a zip/postal code or coordinates, because browsers don't allow location access on plain
 `http` pages, which is how the controller serves the app.

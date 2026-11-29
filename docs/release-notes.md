@@ -1,9 +1,9 @@
 Eaveglow is a simple phone app for WLED that lives on the controller itself. It's one small web page you upload to the ESP32 running WLED, so there's no extra hardware, no cloud account and no app store.
 
 <p>
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/home.png" width="240">
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/editor.png" width="240">
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/autopilot.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.5.0/docs/screenshots/home.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.5.0/docs/screenshots/editor.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.5.0/docs/screenshots/autopilot.png" width="240">
 </p>
 
 ## Install
@@ -13,6 +13,12 @@ Eaveglow is a simple phone app for WLED that lives on the controller itself. It'
 3. Open `http://<your-controller-ip>/eaveglow.htm` on your phone. On iPhone, use Share > Add to Home Screen.
 
 To update later, upload the new `eaveglow.htm.gz` over the old one. Your settings are kept.
+
+## New in 1.5.0
+
+- **NFL team looks.** All 32 teams in their colors, in a new NFL section with a chip for each division. Each look is named by city and colors.
+- **Game day.** Pick your team on the Schedule page and its look comes on at your normal on-time on days it plays, props included. When you open the app, it reads the team's schedule from ESPN's public data and puts the next 4 game days on the lights. It's off by default, and when it's on it's the only thing that leaves your network. ESPN's data is unofficial; if it ever changes, game days already on the lights still run.
+- **Fix: turning on seasonal autopilot could crash the controller.** Eaveglow saved each season look as its own preset, one after another, and WLED can crash writing that many in a row. All of them are now written in one go and checked before the schedule changes, and the lights no longer flash through every look while saving. If it happened to you, save the schedule again after updating.
 
 ## New in 1.4.0
 
