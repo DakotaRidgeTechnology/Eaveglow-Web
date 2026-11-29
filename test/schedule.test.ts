@@ -61,6 +61,7 @@ function fakeWled(opts: { on?: boolean; presets?: Record<string, any>; version?:
   let on = opts.on ?? true;
   const presets: Record<string, any> = opts.presets ?? {};
   const posts: { path: string; body: any }[] = [];
+  let uploads = 0;
   const cfg: any = { hw: { led: { total: 300, rgbwm: 3, fps: 60, ins: [] } }, light: { gc: { bri: 2.2, col: 2.2, val: 2.2 } }, ...(opts.timers ? { timers: { ins: opts.timers } } : {}) };
   const fetchImpl = async (url: any, init?: RequestInit) => {
     const path = String(url);
@@ -74,33 +75,37 @@ function fakeWled(opts: { on?: boolean; presets?: Record<string, any>; version?:
     }
     if (path === '/upload') {
       const f = (init!.body as FormData).get('data') as File;
-      files[f.name] = await f.text();
+      if (opts.failOn === f.name) return new Response('', { status: 500 });
+      if (f.name === '/presets.json') {
+        uploads++;
+        for (const k of Object.keys(presets)) delete presets[k];
+        Object.assign(presets, JSON.parse(await f.text()));
+      } else files[f.name] = await f.text();
       return json({});
     }
     if (files[path] !== undefined) return new Response(files[path], { status: 200 });
     if (path === '/presets.json') return json(presets);
     if (path === '/json/state') {
-      if (opts.failOn && body?.psave && body.n === opts.failOn) return new Response('', { status: 500 });
       if (body && 'on' in body) on = body.on;
-      if (body && 'psave' in body) presets[String(body.psave)] = { n: body.n, on: body.on };
-      if (body && 'pdel' in body) delete presets[String(body.pdel)];
+      if (body && ('psave' in body || 'pdel' in body)) throw new Error('presets are written as one file, not one request each');
       return json({ on, bri: 128, seg: [] });
     }
     return new Response('', { status: 404 });
   };
-  return { client: new WledClient('', fetchImpl as typeof fetch), posts, presets, files, cfg, isOn: () => on };
+  return { client: new WledClient('', fetchImpl as typeof fetch), posts, presets, files, cfg, isOn: () => on, uploads: () => uploads };
 }
 
 const evening: Schedule = { enabled: true, windows: [win(clock(19), clock(22))] };
 const at = new Date(Date.UTC(2026, 9, 23, 18));
 
 describe('schedule service', () => {
-  it('replaces timers, keeps rgbwm/fps/gamma, creates presets and restores the lights', async () => {
+  it('replaces timers, keeps rgbwm/fps/gamma and adds presets without touching the lights', async () => {
     const w = fakeWled({ on: true, presets: { '0': {}, '250': { n: 'Mine' } } });
     const r = await applySchedule(w.client, evening, 'America/Chicago', -300, at);
     expect(r.errors).toEqual([]);
-    const saves = w.posts.filter((p) => p.path === '/json/state' && 'psave' in p.body).map((p) => [p.body.psave, p.body.n]);
-    expect(saves).toEqual([[248, OFF_PRESET], [249, ON_PRESET]]);
+    expect(w.presets['248']).toEqual({ n: OFF_PRESET, on: false });
+    expect(w.presets['249']).toEqual({ n: ON_PRESET, on: true });
+    expect(w.posts.filter((p) => p.path === '/json/state')).toEqual([]);
     expect(w.isOn()).toBe(true);
     const cfg = w.posts.find((p) => p.path === '/json/cfg')!.body;
     expect(cfg.timers.ins.map((t: any) => [t.hour, t.macro])).toEqual([[19, 249], [22, 248]]);
@@ -114,6 +119,7 @@ describe('schedule service', () => {
     const w = fakeWled({ presets: { '7': { n: 'Looks: Lights On', on: true }, '8': { n: 'Looks: Lights Off', on: false } } });
     await applySchedule(w.client, evening, 'America/Chicago', -300, at);
     expect(w.posts.filter((p) => p.path === '/json/state')).toEqual([]);
+    expect(w.uploads()).toBe(0);
   });
 
   it('sun schedules send the location and nudge the clock', async () => {
@@ -156,13 +162,25 @@ describe('season presets', () => {
     expect(names).toEqual(['Eaveglow season: Bats', 'Eaveglow season: Pumpkins', 'Eaveglow season: Pumpkins (2)', 'Eaveglow season: Warm White']);
     const timers = w.posts.find((p) => p.path === '/json/cfg')!.body.timers.ins;
     expect(timers.every((t: any) => t.macro > 0 && w.presets[t.macro])).toBe(true);
-    expect(w.isOn()).toBe(false); // put back after saving
+    expect(w.presets[timers[0].macro].seg).toHaveLength(32); // other segments removed when it's shown
+    // All of it in one write, and the lights aren't touched.
+    expect(w.uploads()).toBe(1);
+    expect(w.posts.filter((p) => p.path === '/json/state')).toEqual([]);
+    expect(w.isOn()).toBe(false);
   });
 
-  it('puts the lights back even when saving a preset fails', async () => {
-    const w = fakeWled({ on: false, failOn: 'Eaveglow season: Bats' });
+  it("doesn't change the timers when the presets can't be saved", async () => {
+    const w = fakeWled({ failOn: '/presets.json', presets: { 0: {}, 3: { n: 'Morning' } } });
     await expect(applySchedule(w.client, evening, 'UTC', 0, at, seasons())).rejects.toThrow();
-    expect(w.isOn()).toBe(false);
+    expect(w.posts.some((p) => p.path === '/json/cfg')).toBe(false);
+    expect(w.presets).toEqual({ 0: {}, 3: { n: 'Morning' } });
+  });
+
+  it('saving again without changes writes nothing', async () => {
+    const w = fakeWled();
+    await applySchedule(w.client, evening, 'UTC', 0, at, seasons(false));
+    await applySchedule(w.client, evening, 'UTC', 0, at, seasons(false));
+    expect(w.uploads()).toBe(1);
   });
 
   it('turning autopilot off deletes the season presets', async () => {
@@ -207,7 +225,7 @@ describe('moving the lit lights each day (timers)', () => {
     expect(timers).toHaveLength(4);
     expect(timers.reduce((m: number, t: any) => m | t.dow, 0)).toBe(0b1111111);
     expect(timers.every((t: any) => w.presets[t.macro]?.n?.startsWith('Eaveglow shift: '))).toBe(true);
-    const lastShift = w.posts.filter((p) => p.path === '/json/state' && p.body.seg && !p.body.psave).at(-1)!.body;
+    const lastShift = w.posts.filter((p) => p.path === '/json/state' && p.body.seg).at(-1)!.body;
     expect(lastShift.seg[0]).toEqual({ id: 0, of: 2 }); // Wednesday
     await applySchedule(w.client, evening, 'UTC', 0, wed);
     expect(Object.values(w.presets).some((p: any) => p.n?.startsWith('Eaveglow shift: '))).toBe(false);
