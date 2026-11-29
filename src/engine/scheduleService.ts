@@ -11,6 +11,7 @@ export const ON_PRESET = 'Eaveglow: Lights On';
 export const OFF_PRESET = 'Eaveglow: Lights Off';
 export const SEASON_PREFIX = 'Eaveglow season: ';
 export const TIMERS_BACKUP = '/eaveglow-timers-backup.json';
+export const PRESETS_FILE = '/presets.json';
 const LEGACY_ON = ['Looks: Lights On'];
 const LEGACY_OFF = ['Looks: Lights Off'];
 
@@ -29,6 +30,54 @@ export function freePresetIds(presets: Record<string, any>, count: number): numb
   for (let id = 250; id >= 1 && out.length < count; id--) if (!used.has(id)) out.push(id);
   return out;
 }
+
+/**
+ * The controller's presets, changed here and written back in one upload of
+ * presets.json. Saving them one at a time (psave) makes WLED write the file
+ * inside each web request (presets.cpp: "often causes presets.json
+ * corruption"), and a few dozen in a row crash an ESP32 that's busy driving
+ * its lights. A single upload is how WLED's own backup restore writes it.
+ */
+export class PresetFile {
+  private constructor(private client: WledClient, private original: string, readonly presets: Record<string, any>) {}
+
+  static async read(client: WledClient) {
+    const presets = await client.fetchPresets();
+    return new PresetFile(client, JSON.stringify(presets), structuredClone(presets));
+  }
+
+  /** Ids of presets whose name starts with `prefix`, by name. */
+  named(prefix: string) {
+    const out = new Map<string, number>();
+    for (const [id, p] of Object.entries(this.presets)) if (typeof p?.n === 'string' && p.n.startsWith(prefix) && !out.has(p.n)) out.set(p.n, Number(id));
+    return out;
+  }
+
+  deleteNamed(prefix: string, keep: (name: string, id: number) => boolean = () => false) {
+    for (const [id, p] of Object.entries(this.presets)) if (typeof p?.n === 'string' && p.n.startsWith(prefix) && !keep(p.n, Number(id))) delete this.presets[id];
+  }
+
+  /** Uploads the file if anything changed, and checks it reads back the same. */
+  async write() {
+    const next = JSON.stringify({ 0: {}, ...this.presets });
+    if (next === JSON.stringify({ 0: {}, ...JSON.parse(this.original) })) return;
+    await this.client.uploadFile(PRESETS_FILE, next);
+    const back = await this.client.fetchPresets().catch(() => null);
+    if (JSON.stringify(back) !== next) {
+      await this.client.uploadFile(PRESETS_FILE, this.original).catch(() => undefined);
+      throw new WledError("Your controller didn't save the presets. Nothing was changed; try again.");
+    }
+    this.original = next;
+  }
+}
+
+/** A preset as WLED stores one saved through the API: the state, its name,
+ * and every other segment removed. */
+const lookPreset = (state: any, name: string, maxSegments: number) => {
+  const seg = [...(state.seg ?? [])];
+  for (let id = seg.length; id < maxSegments; id++) seg.push({ id, stop: 0 });
+  return { ...state, seg, on: true, n: name };
+};
 
 /** Settings WLED resets on any partial /json/cfg post unless they're sent. */
 export function preservedConfig(cfg: any): object {
@@ -84,12 +133,13 @@ export async function applySchedule(
   const check = compileSchedule(schedule, placeholder(() => 1, 1), 1, caps, now);
   if (check.errors.length) return check;
 
+  const file = await PresetFile.read(client);
   let presets: { on?: number; off?: number } = {};
   let presetFor = (_lookId: string) => 0;
   if (check.timers.some((t) => t.en === 1)) {
-    presets = await ensurePresets(client, snap.state.on);
+    presets = ensurePresets(file);
     if (seasons) {
-      const ids = await ensureSeasonPresets(client, seasons, snap.info.maxSegments);
+      const ids = await ensureSeasonPresets(file, seasons, snap.info.maxSegments);
       presetFor = (id) => ids.get(id) ?? 0;
     }
   }
@@ -104,7 +154,7 @@ export async function applySchedule(
     if (timers.length + plan.length > caps.maxTimers) {
       return { errors: [`Moving the lit lights each day needs ${plan.length} more WLED timers, but your controller allows ${caps.maxTimers}. Turn off some seasons or times.`], warnings };
     }
-    const ids = await ensureShiftPresets(client, rotation, snap.info.maxSegments, now);
+    const ids = ensureShiftPresets(file, rotation, snap.info.maxSegments);
     timers = [...timers, ...plan.map((p) => ({ en: 1, hour: SHIFT_HOUR, min: 0, macro: ids.get(p.shift) ?? 0, dow: p.dow, start: { mon: 1, day: 1 }, end: { mon: 12, day: 31 } }))];
   }
   // Game days go last: when several timers fire in the same minute WLED
@@ -119,7 +169,7 @@ export async function applySchedule(
       if (timers.length + gameDays.days.length > caps.maxTimers) {
         return { errors: [`Game days need ${gameDays.days.length} more WLED timers, but your controller allows ${caps.maxTimers}. Turn off some seasons or times.`], warnings };
       }
-      const id = await ensureGameDayPreset(client, gameDays, snap.info.maxSegments);
+      const id = await ensureGameDayPreset(file, gameDays, snap.info.maxSegments);
       const [hour, min] = on.kind === 'clock' ? [on.hour, on.minute] : [on.kind === 'sunrise' ? 255 : 254, on.offset];
       timers = [...timers, ...gameDays.days.map((d) => ({ en: 1, hour, min, macro: id, dow: 0x7f, start: { ...d }, end: { ...d } }))];
       gameDaysWritten = true;
@@ -129,17 +179,20 @@ export async function applySchedule(
   if (!tz.exact) {
     warnings.push(`WLED doesn't know your time zone (${timezone}), so it uses a fixed UTC offset. Save the schedule again after daylight saving time changes.`);
   }
+  if (!seasons) file.deleteNamed(SEASON_PREFIX);
+  if (!rotate) file.deleteNamed(SHIFT_PREFIX);
+  if (!gameDaysWritten) file.deleteNamed(GAME_DAY_PREFIX);
+  // Presets first, so no timer ever calls one that isn't there.
+  await backupTimers(client, await client.fetchConfig(), file.presets);
+  await file.write();
+  if (rotate) await client.setState(shiftState(todaysShift(rotation, now), snap.info.maxSegments));
   const cfg = await client.fetchConfig();
-  await backupTimers(client, cfg);
   const loc = schedule.location;
   await client.setConfig({
     ...preservedConfig(cfg),
     if: { ntp: { en: true, tz: tz.index, offset: tz.offsetSeconds, ...(loc ? { lt: loc.lat, ln: loc.lon } : {}) } },
     timers: { ins: timers },
   });
-  if (!seasons) await deleteSeasonPresets(client);
-  if (!rotate) await deletePresetsNamed(client, SHIFT_PREFIX);
-  if (!gameDaysWritten) await deletePresetsNamed(client, GAME_DAY_PREFIX);
   // WLED recalculates sunrise/sunset when its clock jumps ≥60 s: nudge it.
   if (loc) {
     await client.setTime(new Date(now.getTime() - 61000));
@@ -149,58 +202,34 @@ export async function applySchedule(
 }
 
 /**
- * Saves the "move the lit lights over" presets (one per shift) and returns
- * shift → preset id; then sets today's shift. Each preset only sets segment
- * offsets, so it works under any look.
+ * The "move the lit lights over" presets (one per shift); returns shift →
+ * preset id. Each preset only sets segment offsets, so it works under any look.
  */
-async function ensureShiftPresets(client: WledClient, period: number, maxSegments: number, now: Date): Promise<Map<number, number>> {
-  const presets = await client.fetchPresets();
-  const existing = new Map<string, number>();
-  for (const [id, p] of Object.entries(presets)) if (p?.n?.startsWith(SHIFT_PREFIX)) existing.set(p.n, Number(id));
+function ensureShiftPresets(file: PresetFile, period: number, maxSegments: number): Map<number, number> {
+  const existing = file.named(SHIFT_PREFIX);
   const plan = shiftPlan(period);
   const names = new Map(plan.map((p) => [p.shift, shiftPresetName(p.shift, period)]));
+  const wanted = new Set(names.values());
+  file.deleteNamed(SHIFT_PREFIX, (n, id) => wanted.has(n) && existing.get(n) === id);
   const missing = plan.filter((p) => !existing.has(names.get(p.shift)!));
-  const free = freePresetIds(presets, missing.length);
+  const free = freePresetIds(file.presets, missing.length);
   if (free.length < missing.length) throw new WledError('Your controller has no free preset slots to move the lights each day. Delete a preset in WLED and try again.');
   const ids = new Map<number, number>();
   for (const p of plan) ids.set(p.shift, existing.get(names.get(p.shift)!) ?? free[missing.indexOf(p)]);
-  for (const p of missing) await client.setState({ ...shiftState(p.shift, maxSegments), psave: ids.get(p.shift), n: names.get(p.shift), o: true });
-  const wanted = new Set(names.values());
-  for (const [name, id] of existing) if (!wanted.has(name)) await client.setState({ pdel: id });
-  await client.setState(shiftState(todaysShift(period, now), maxSegments));
+  for (const p of missing) file.presets[ids.get(p.shift)!] = { ...shiftState(p.shift, maxSegments), n: names.get(p.shift) };
   return ids;
 }
 
-/** One preset with the team's look ("Eaveglow game day: …"); saving it shows
- * it, so the lights are put back afterwards. */
-async function ensureGameDayPreset(client: WledClient, g: GameDayInput, maxSegments: number): Promise<number> {
-  const presets = await client.fetchPresets();
+/** One preset with the team's look ("Eaveglow game day: …"). */
+async function ensureGameDayPreset(file: PresetFile, g: GameDayInput, maxSegments: number): Promise<number> {
   const name = GAME_DAY_PREFIX + g.name;
-  let id: number | undefined;
-  for (const [pid, p] of Object.entries(presets)) {
-    if (!p?.n?.startsWith(GAME_DAY_PREFIX)) continue;
-    if (p.n === name && id === undefined) id = Number(pid);
-    else await client.setState({ pdel: Number(pid) });
-  }
+  let id = file.named(GAME_DAY_PREFIX).get(name);
+  file.deleteNamed(GAME_DAY_PREFIX, (_, pid) => pid === id);
   if (id !== undefined && !g.resave) return id;
-  id ??= freePresetIds(presets, 1)[0];
+  id ??= freePresetIds(file.presets, 1)[0];
   if (id === undefined) throw new WledError('Your controller has no free preset slots for game days. Delete a preset in WLED and try again.');
-  const before = await client.fetchState();
-  try {
-    const state: any = await g.stateFor(g.lookId);
-    const seg = [...(state.seg ?? [])];
-    for (let i = seg.length; i < maxSegments; i++) seg.push({ id: i, stop: 0 });
-    await client.setState({ ...state, seg, on: true, psave: id, n: name, o: true });
-  } finally {
-    const seg: object[] = before.seg.map((s) => ({ ...s }));
-    for (let i = seg.length; i < maxSegments; i++) seg.push({ id: i, stop: 0 });
-    await client.setState({ on: before.on, bri: before.bri, seg });
-  }
+  file.presets[id] = lookPreset(await g.stateFor(g.lookId), name, maxSegments);
   return id;
-}
-
-async function deletePresetsNamed(client: WledClient, prefix: string) {
-  for (const [id, p] of Object.entries(await client.fetchPresets())) if (p?.n?.startsWith(prefix)) await client.setState({ pdel: Number(id) });
 }
 
 const isEaveglowPreset = (p: any) =>
@@ -210,10 +239,9 @@ const isEaveglowPreset = (p: any) =>
  * The first time Eaveglow replaces timers someone set up in WLED, keep a
  * copy on the controller so they can be put back (restoreOriginalTimers).
  */
-async function backupTimers(client: WledClient, cfg: any) {
+async function backupTimers(client: WledClient, cfg: any, presets: Record<string, any>) {
   const timers: any[] = cfg?.timers?.ins ?? [];
   if (!timers.length || (await client.readFile(TIMERS_BACKUP))) return;
-  const presets = await client.fetchPresets();
   const theirs = timers.some((t) => t.en && t.macro && !isEaveglowPreset(presets[t.macro]));
   if (theirs) await client.uploadFile(TIMERS_BACKUP, JSON.stringify({ savedAt: new Date().toISOString(), timers }));
 }
@@ -227,31 +255,18 @@ export async function restoreOriginalTimers(client: WledClient): Promise<boolean
   return true;
 }
 
-/** Creates the On/Off presets if missing, ending in the lights' original state. */
-async function ensurePresets(client: WledClient, wasOn: boolean): Promise<{ on: number; off: number }> {
-  const presets = await client.fetchPresets();
-  const found = findSchedulePresets(presets);
-  if (found.on !== undefined && found.off !== undefined) return { on: found.on, off: found.off };
-  const free = freePresetIds(presets, 2);
+/** Adds the On/Off presets if missing. */
+function ensurePresets(file: PresetFile): { on: number; off: number } {
+  const found = findSchedulePresets(file.presets);
+  const free = freePresetIds(file.presets, 2);
   let next = 0;
   const on = found.on ?? free[next++];
   const off = found.off ?? free[next++];
   if (on === undefined || off === undefined) {
     throw new WledError('Your controller has no free preset slots for the schedule. Delete a preset in WLED and try again.');
   }
-  const saveOn = () => client.setState({ psave: on, n: ON_PRESET, o: true, on: true });
-  const saveOff = () => client.setState({ psave: off, n: OFF_PRESET, o: true, on: false });
-  const needOn = found.on === undefined;
-  const needOff = found.off === undefined;
-  if (wasOn) {
-    if (needOff) await saveOff();
-    if (needOn) await saveOn();
-    else await client.setState({ on: true });
-  } else {
-    if (needOn) await saveOn();
-    if (needOff) await saveOff();
-    else await client.setState({ on: false });
-  }
+  if (found.off === undefined) file.presets[off] = { n: OFF_PRESET, on: false };
+  if (found.on === undefined) file.presets[on] = { n: ON_PRESET, on: true };
   return { on, off };
 }
 
@@ -264,14 +279,11 @@ export function datedPresets(periods: Period[], presetFor: (lookId: string) => n
 }
 
 /**
- * Saves one preset per autopilot look ("Eaveglow season: Pumpkin Patch")
- * and returns look id → preset id. Saving a preset also shows it, so the
- * lights are put back the way they were afterwards. Season presets no
- * longer used are deleted.
+ * One preset per autopilot look ("Eaveglow season: Pumpkin Patch"); returns
+ * look id → preset id. Season presets no longer used are removed.
  */
-async function ensureSeasonPresets(client: WledClient, seasons: SeasonInput, maxSegments: number): Promise<Map<string, number>> {
-  const presets = await client.fetchPresets();
-  const existing = seasonPresetIds(presets);
+async function ensureSeasonPresets(file: PresetFile, seasons: SeasonInput, maxSegments: number): Promise<Map<string, number>> {
+  const existing = file.named(SEASON_PREFIX);
   // Preset name for each look; two looks with the same name get "(2)".
   const names = new Map<string, string>();
   for (const id of new Set(seasons.periods.flatMap((p) => p.lookIds))) {
@@ -280,6 +292,8 @@ async function ensureSeasonPresets(client: WledClient, seasons: SeasonInput, max
     for (let k = 2; [...names.values()].includes(name); k++) name = `${base} (${k})`;
     names.set(id, name);
   }
+  const wanted = new Set(names.values());
+  file.deleteNamed(SEASON_PREFIX, (n, id) => wanted.has(n) && existing.get(n) === id);
 
   const ids = new Map<string, number>();
   const missing: string[] = [];
@@ -288,41 +302,13 @@ async function ensureSeasonPresets(client: WledClient, seasons: SeasonInput, max
     if (id === undefined) missing.push(lookId);
     else ids.set(lookId, id);
   }
-  const free = freePresetIds(presets, missing.length);
+  const free = freePresetIds(file.presets, missing.length);
   if (free.length < missing.length) {
     throw new WledError('Your controller has no free preset slots for the seasons. Delete a preset in WLED and try again.');
   }
   missing.forEach((lookId, i) => ids.set(lookId, free[i]));
-
-  const toSave = seasons.resave ? [...names.keys()] : missing;
-  if (toSave.length) {
-    const before = await client.fetchState();
-    try {
-      for (const lookId of toSave) {
-        const state: any = await seasons.stateFor(lookId);
-        const seg = [...(state.seg ?? [])];
-        for (let id = seg.length; id < maxSegments; id++) seg.push({ id, stop: 0 });
-        await client.setState({ ...state, seg, on: true, psave: ids.get(lookId), n: names.get(lookId), o: true });
-      }
-    } finally {
-      const seg: object[] = before.seg.map((s) => ({ ...s }));
-      for (let id = seg.length; id < maxSegments; id++) seg.push({ id, stop: 0 });
-      await client.setState({ on: before.on, bri: before.bri, seg });
-    }
+  for (const lookId of seasons.resave ? names.keys() : missing) {
+    file.presets[ids.get(lookId)!] = lookPreset(await seasons.stateFor(lookId), names.get(lookId)!, maxSegments);
   }
-
-  const wanted = new Set(names.values());
-  for (const [name, id] of existing) if (!wanted.has(name)) await client.setState({ pdel: id });
   return ids;
-}
-
-const seasonPresetIds = (presets: Record<string, any>) => {
-  const out = new Map<string, number>();
-  for (const [id, p] of Object.entries(presets)) if (p?.n?.startsWith(SEASON_PREFIX)) out.set(p.n, Number(id));
-  return out;
-};
-
-/** Removes season presets once autopilot is off. */
-async function deleteSeasonPresets(client: WledClient) {
-  for (const id of seasonPresetIds(await client.fetchPresets()).values()) await client.setState({ pdel: id });
 }

@@ -65,7 +65,11 @@ export function startMockWled(port = 8099, opts = {}) {
     if (path === '/upload' && req.method === 'POST') {
       const form = await new Request('http://x/upload', { method: 'POST', headers: req.headers, body: raw }).formData();
       const file = form.get('data');
-      files[file.name.startsWith('/') ? file.name : '/' + file.name] = await file.text();
+      const name = file.name.startsWith('/') ? file.name : '/' + file.name;
+      if (name === '/presets.json') {
+        for (const k of Object.keys(presets)) delete presets[k];
+        Object.assign(presets, JSON.parse(await file.text()));
+      } else files[name] = await file.text();
       log.push({ path: '/upload', name: file.name });
       return send(res, 200, 'File Uploaded!', 'text/plain');
     }
