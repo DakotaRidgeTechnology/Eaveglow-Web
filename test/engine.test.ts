@@ -1,5 +1,5 @@
 import { builtinLooks, effectStyles, lookCategories, palettePresets, colorGroups, styleById } from '../src/engine/library';
-import { HouseLayout, Look, sequential, splitZone, suggestedSpacing, spacingLabel, validateLayout } from '../src/engine/model';
+import { HouseLayout, Look, sequential, splitZone, zonesFromSegments, suggestedSpacing, spacingLabel, validateLayout } from '../src/engine/model';
 import { readFileSync } from 'node:fs';
 import { EffectCatalog, compileLook, parseEffectData, toStateJson } from '../src/engine/segmentCompiler';
 import { wled015Effects, wled015Palettes } from './fixtures_wled015';
@@ -184,6 +184,21 @@ describe('segment compiler', () => {
     const segs = compileLook(gap, solid([255, 0, 0]), cat16).segments;
     expect(segs.map((s) => [s.start, s.stop, s.on])).toEqual([[0, 50, true], [50, 60, false], [60, 100, true], [100, 200, false]]);
     expect(validateLayout({ totalPixels: 200, zones: [zone('a', 0, 50), zone('b', 40, 40)] })[0]).toMatch(/overlaps/);
+  });
+
+  it("parts from WLED's named segments", () => {
+    const segs: any[] = [
+      { id: 2, start: 120, stop: 200, n: 'Garage', rev: true },
+      { id: 0, start: 0, stop: 100, n: 'Roofline' },
+      { id: 1, start: 0, stop: 100, n: 'Roofline overlay' }, // same range (e.g. Magic Icicles' overlay)
+      { id: 3, start: 100, stop: 120, on: false }, // gap
+      { id: 4, start: 200, stop: 400 }, // past the end, unnamed
+    ];
+    expect(zonesFromSegments(segs, 300).map(({ name, start, length, reversed }) => ({ name, start, length, reversed }))).toEqual([
+      { name: 'Roofline', start: 0, length: 100, reversed: undefined },
+      { name: 'Garage', start: 120, length: 80, reversed: true },
+      { name: 'Part 3', start: 200, length: 100, reversed: undefined },
+    ]);
   });
 
   it('spacing helpers', () => {

@@ -77,6 +77,29 @@ export function sequential(zones: Zone[]): Zone[] {
 }
 
 /**
+ * Parts from the controller's segments (named in WLED, or "Part N"), in
+ * wiring order. Turned-off segments and repeats of the same range (e.g. a
+ * look's overlay segments) are skipped.
+ */
+export function zonesFromSegments(segments: WledSegment[], totalPixels: number): Zone[] {
+  const seen = new Set<string>();
+  return [...segments]
+    .filter((s) => s.on !== false && s.stop > s.start && s.start < totalPixels)
+    .sort((a, b) => a.start - b.start)
+    .filter((s) => {
+      const key = `${s.start}-${s.stop}`;
+      return !seen.has(key) && !!seen.add(key);
+    })
+    .map((s, i) => ({
+      id: newId(),
+      name: s.n?.trim() || `Part ${i + 1}`,
+      start: s.start,
+      length: Math.min(s.stop, totalPixels) - s.start,
+      ...(s.rev ? { reversed: true } : {}),
+    }));
+}
+
+/**
  * Splits a part after the given light numbers (1-based within the part):
  * "Roofline" split after 40 and 85 becomes Roofline 1 (1-40), 2 (41-85)
  * and 3 (86-end). The first piece keeps the part's id, so looks that
@@ -235,6 +258,8 @@ export interface WledSegment {
   ix?: number;
   pal?: number;
   rev?: boolean;
+  /** Segment name set in WLED. */
+  n?: string;
 }
 
 export interface WledInfo {

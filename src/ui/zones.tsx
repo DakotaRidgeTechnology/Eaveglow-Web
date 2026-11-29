@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app';
 import { builtinLooks } from '../engine/library';
-import { LightSpacing, SOLID_SPACING, Zone, newId, sequential, splitZone, spacingEquals, suggestedSpacing, validateLayout } from '../engine/model';
+import { LightSpacing, SOLID_SPACING, Zone, newId, sequential, splitZone, zonesFromSegments, spacingEquals, suggestedSpacing, validateLayout } from '../engine/model';
 import { EffectCatalog, compileLook } from '../engine/segmentCompiler';
 import { backupFileName, makeBackup, readBackup } from '../engine/backup';
 import { RELEASES, UpdateCheck, checkForUpdate, setUpdateChecks, updateChecksEnabled } from '../engine/updates';
@@ -44,6 +44,15 @@ export function ZonesPage() {
   const [manual, setManual] = useState(!!saved?.manualStarts);
   const placed = manual ? zones : sequential(zones);
   const layout = { totalPixels: total, zones: placed, spacing, inchesBetweenLights: inches, ...(manual ? { manualStarts: true } : {}) };
+  const [fromWled, setFromWled] = useState<Zone[]>();
+  const wledParts = snapshot ? zonesFromSegments(snapshot.state.seg, total) : [];
+  const useWledParts = () => {
+    if (!fromWled) return;
+    setZones(fromWled);
+    setManual(true); // keep WLED's positions (gaps stay off)
+    setFromWled(undefined);
+    toast(`${fromWled.length} parts from WLED. Tap Save to keep them.`);
+  };
   const setManualStarts = (on: boolean) => {
     // Start from where the parts are now, so nothing jumps.
     if (on) setZones(sequential(zones));
@@ -104,6 +113,20 @@ export function ZonesPage() {
       </label>
 
       <h3>Parts of the house, in wiring order</h3>
+      {wledParts.some((z) => !/^Part \d+$/.test(z.name)) && (
+        <button class="link" onClick={() => setFromWled(wledParts)}>↻ Use the segments named in WLED as parts</button>
+      )}
+      <Dialog open={!!fromWled} onClose={() => setFromWled(undefined)}>
+        <h2>Use WLED's segments?</h2>
+        <p>
+          This replaces your {zones.length} part{zones.length === 1 ? '' : 's'} with {fromWled?.length} from WLED:{' '}
+          {fromWled?.map((z) => z.name).join(', ')}. Nothing is saved until you tap Save.
+        </p>
+        <div class="buttons">
+          <button class="primary" onClick={useWledParts}>Use them</button>
+          <button onClick={() => setFromWled(undefined)}>Cancel</button>
+        </div>
+      </Dialog>
       <Toggle
         label="Set where each part starts"
         hint="For wiring that skips lights or runs out of order. Off: parts follow one another."

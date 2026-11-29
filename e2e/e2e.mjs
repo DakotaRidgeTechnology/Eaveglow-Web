@@ -31,6 +31,23 @@ try {
     check((await page.getByLabel('Number of lights').inputValue()) === '200', 'zones page uses the controller LED count');
     await page.getByLabel('Number of lights').fill('120');
     check((await page.getByLabel('Roofline lights').inputValue()) === '120', 'changing the total resizes the house part');
+    // Parts from WLED's named segments (not saved), then the fake controller is put back.
+    const plainSegs = mock.state.seg;
+    mock.state.seg = [
+      { id: 0, start: 0, stop: 80, n: 'Front', on: true },
+      { id: 1, start: 80, stop: 120, n: 'Porch', rev: true, on: true },
+    ];
+    await page.reload();
+    await page.getByText('Use the segments named in WLED as parts').click();
+    await page.getByRole('button', { name: 'Use them' }).click();
+    check(
+      (await page.getByLabel('Front lights').inputValue()) === '80' && (await page.getByLabel('Porch lights').inputValue()) === '40' && (await page.getByLabel('Porch first light').inputValue()) === '81',
+      "parts from WLED's named segments, positions kept",
+    );
+    mock.state.seg = plainSegs;
+    await page.reload();
+    await page.getByLabel('Number of lights').fill('120');
+
     // Split a part, then set where a part starts by hand (not saved: later steps use this house).
     await page.getByText('Split this part').click();
     await page.getByLabel('Split Roofline after lights').fill('50');
