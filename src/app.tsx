@@ -4,6 +4,7 @@ import { Autopilot, datesFingerprint, seasonPeriods } from './engine/autopilot';
 import { builtinLooks, holidayGroups } from './engine/library';
 import { Look, Schedule, WledSnapshot, WledState } from './engine/model';
 import { PropSync, describeFailures, restoreState } from './engine/propSync';
+import { rotationPeriod, todaysShift } from './engine/rotation';
 import { ScheduleResult, applySchedule } from './engine/scheduleService';
 import { browserTimezone, browserUtcOffsetMinutes } from './engine/timezones';
 import { CustomPaletteInstaller, customPalettesIn, paletteSlots } from './engine/customPalettes';
@@ -116,7 +117,8 @@ export function App() {
 
   /** The WLED state that shows a look, installing ★ palettes it needs. */
   const lookState = useCallback(
-    async (look: Look, snap: WledSnapshot) => {
+    /** `forPreset`: saved for the schedule, so it leaves the daily light shift alone. */
+    async (look: Look, snap: WledSnapshot, forPreset = false) => {
       const layout = store.settings.layout ?? { totalPixels: snap.info.ledCount, zones: [] };
       // Install any Eaveglow (★) palettes this look uses; if that's not
       // possible the look falls back to a similar built-in palette.
@@ -132,7 +134,8 @@ export function App() {
       }
       const catalog = new EffectCatalog(snap.effects, snap.palettes, extra, await client.fetchFxData());
       const compiled = compileLook(layout, look, catalog, snap.info.maxSegments);
-      return { state: toStateJson(compiled, snap.state.seg.length, store.settings.transition ?? 7), notes: [...notes, ...compiled.warnings] };
+      const offset = forPreset ? null : todaysShift(rotationPeriod(store.settings.layout));
+      return { state: toStateJson(compiled, snap.state.seg.length, store.settings.transition ?? 7, offset), notes: [...notes, ...compiled.warnings] };
     },
     [client, store, installer],
   );
@@ -199,9 +202,10 @@ export function App() {
         periods && {
           periods,
           resave,
-          stateFor: async (id) => (await lookState(findLook(id), (snap ??= await client.fetchSnapshot()))).state,
+          stateFor: async (id) => (await lookState(findLook(id), (snap ??= await client.fetchSnapshot()), true)).state,
           nameOf: (id) => findLook(id).name,
         },
+        rotationPeriod(store.settings.layout),
       );
       if (r.errors.length) return r;
       // The same schedule on every prop controller, with its own look presets.

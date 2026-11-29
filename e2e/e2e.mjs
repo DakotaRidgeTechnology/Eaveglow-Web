@@ -162,6 +162,7 @@ try {
     check(await page.getByText('2.0 s').isVisible(), 'fade slider shows seconds');
     await page.getByText('3"').click();
     await page.getByRole('button', { name: 'Every 4th' }).click();
+    await page.getByRole('switch', { name: /Move the lit lights over each day/ }).check();
     await page.screenshot({ path: `${shots}zones.png`, fullPage: true });
     check(await page.getByText('about 12 in apart').isVisible(), 'street distance shown for 3" spacing, every 4th');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -174,6 +175,13 @@ try {
     await page.waitForTimeout(500);
     const warm = mock.log.filter((l) => l.path === '/json/state' && l.body.seg).at(-1);
     check(warm.body.seg[0].spc === 3, 'house spacing applied to looks (spc 3)');
+    const shiftTimers = mock.log.filter((l) => l.path === '/json/cfg').at(-1)?.body.timers.ins.filter((t) => t.hour === 12) ?? [];
+    check(
+      shiftTimers.length === 4 && shiftTimers.reduce((m, t) => m | t.dow, 0) === 127 && shiftTimers.every((t) => mock.presets[t.macro]?.n?.startsWith('Eaveglow shift: ')),
+      'daily light move: 4 midday timers cover every weekday, each calling a shift preset',
+    );
+    const todayShift = ((new Date().getDay() + 6) % 7) % 4;
+    check(warm.body.seg[0].of === todayShift, `looks use today's shift (of ${warm.body.seg[0].of}, expected ${todayShift})`);
     check(warm.body.transition === 20, `look uses the fade setting (transition ${warm.body.transition})`);
 
     // Magic Icicles: dim base on every lit light, a twinkling overlay on every 4th lit one.
@@ -258,7 +266,7 @@ try {
     await page.getByText('Save to my lights').click();
     await page.getByText('Schedule saved').waitFor();
     const cfgPost = mock.log.filter((l) => l.path === '/json/cfg').at(-1).body;
-    const timers = cfgPost.timers.ins.map((t) => [t.hour, t.min]);
+    const timers = cfgPost.timers.ins.filter((t) => t.hour !== 12).map((t) => [t.hour, t.min]);
     check(JSON.stringify(timers) === JSON.stringify([[19, 0], [22, 0], [4, 0], [6, 0]]), `timers replaced: ${JSON.stringify(timers)}`);
     check(cfgPost.hw?.led?.rgbwm === 3 && cfgPost.light?.gc?.bri === 1, 'unrelated WLED settings preserved');
     check(Object.values(mock.presets).some((p) => p.n === 'Eaveglow: Lights On'), 'On/Off presets created');
@@ -276,7 +284,7 @@ try {
       await page.screenshot({ path: `${shots}autopilot.png`, fullPage: true });
       await page.getByText('Save to my lights').click();
       await page.getByText('Schedule saved').waitFor({ timeout: 20000 });
-      const ins = mock.log.filter((l) => l.path === '/json/cfg').at(-1).body.timers.ins;
+      const ins = mock.log.filter((l) => l.path === '/json/cfg').at(-1).body.timers.ins.filter((t) => t.hour !== 12);
       const oct = ins.filter((t) => t.start.mon === 10 && t.start.day === 1 && t.hour === 19);
       check(await page.getByText(/📅 Game day,/).isVisible(), 'special date (today) shows in the saved schedule');
       check(oct.length > 1 && new Set(oct.map((t) => t.macro)).size === oct.length && oct.reduce((m, t) => m | t.dow, 0) === 127, `Halloween rotates ${oct.length} looks by day`);
@@ -294,7 +302,7 @@ try {
       await sw.uncheck();
       await page.getByText('Autopilot is off').waitFor({ timeout: 20000 });
       const offIns = mock.log.filter((l) => l.path === '/json/cfg').at(-1).body.timers.ins;
-      check(offIns.length === 4 && offIns[0].start.mon === 1 && offIns[0].end.mon === 12, 'autopilot toggle off: back to plain on/off timers');
+      check(offIns.filter((t) => t.hour !== 12).length === 4 && offIns[0].start.mon === 1 && offIns[0].end.mon === 12, 'autopilot toggle off: back to plain on/off timers');
       await page.waitForTimeout(1500); // settings save is debounced
       check(JSON.parse(mock.files['/eaveglow.json']).autopilot?.enabled === false, 'autopilot setting saved');
 

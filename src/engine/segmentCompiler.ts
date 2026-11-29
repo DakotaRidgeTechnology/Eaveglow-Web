@@ -70,8 +70,13 @@ export interface CompiledLook {
 }
 
 /** Body for POST /json/state; deletes segments left from the previous look. */
-export function toStateJson(c: CompiledLook, previousSegmentCount = 0, transition = 7) {
-  const seg: object[] = c.segments.map((s) => ({ of: 0, sel: true, ...s }));
+/**
+ * `offset`: WLED segment offset for every segment (today's shift when the
+ * lit lights move each day), or null to leave the controller's offset alone,
+ * as saved presets do so the daily shift isn't undone when they run.
+ */
+export function toStateJson(c: CompiledLook, previousSegmentCount = 0, transition = 7, offset: number | null = 0) {
+  const seg: object[] = c.segments.map((s) => ({ ...(offset === null ? {} : { of: offset }), sel: true, ...s }));
   for (let id = c.segments.length; id < previousSegmentCount; id++) seg.push({ id, stop: 0 });
   return { on: true, transition, mainseg: 0, seg };
 }

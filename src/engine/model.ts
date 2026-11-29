@@ -56,6 +56,9 @@ export interface HouseLayout {
   /** Each part's start pixel is set by hand (wiring that skips or reorders
    * lights); otherwise parts follow one another in list order. */
   manualStarts?: boolean;
+  /** Move the lit lights over by one each day (with spacing), so every LED
+   * takes its turn. */
+  rotateSpacing?: boolean;
   spacing?: LightSpacing;
   inchesBetweenLights?: number;
 }

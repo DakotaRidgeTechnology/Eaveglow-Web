@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app';
 import { builtinLooks } from '../engine/library';
 import { LightSpacing, SOLID_SPACING, Zone, newId, sequential, splitZone, zonesFromSegments, spacingEquals, suggestedSpacing, validateLayout } from '../engine/model';
+import { rotationPeriod } from '../engine/rotation';
 import { EffectCatalog, compileLook } from '../engine/segmentCompiler';
 import { backupFileName, makeBackup, readBackup } from '../engine/backup';
 import { RELEASES, UpdateCheck, checkForUpdate, setUpdateChecks, updateChecksEnabled } from '../engine/updates';
@@ -11,12 +12,13 @@ import { Chip, Dialog, Header, NumberField, SpacingPicker, StripPreview, Toggle 
 const INCHES = [1, 2, 3, 4, 6, 8, 12, 18];
 
 export function ZonesPage() {
-  const { settings, store, snapshot, toast, back } = useApp();
+  const { settings, store, snapshot, toast, back, saveSchedule } = useApp();
   const saved = settings.layout;
   const ledCount = snapshot?.info.ledCount;
   const [total, setTotal] = useState(saved?.totalPixels ?? ledCount ?? 150);
   const [zones, setZones] = useState<Zone[]>(() => saved?.zones.length ? saved.zones : [{ id: newId(), name: 'Roofline', start: 0, length: saved?.totalPixels ?? ledCount ?? 150 }]);
   const [spacing, setSpacing] = useState<LightSpacing>(saved?.spacing ?? SOLID_SPACING);
+  const [rotate, setRotate] = useState(!!saved?.rotateSpacing);
   const [inches, setInches] = useState<number | undefined>(saved?.inchesBetweenLights);
   const touched = useRef(!!saved);
 
@@ -43,7 +45,14 @@ export function ZonesPage() {
 
   const [manual, setManual] = useState(!!saved?.manualStarts);
   const placed = manual ? zones : sequential(zones);
-  const layout = { totalPixels: total, zones: placed, spacing, inchesBetweenLights: inches, ...(manual ? { manualStarts: true } : {}) };
+  const layout = {
+    totalPixels: total,
+    zones: placed,
+    spacing,
+    inchesBetweenLights: inches,
+    ...(manual ? { manualStarts: true } : {}),
+    ...(rotate && spacing.skip > 0 ? { rotateSpacing: true } : {}),
+  };
   const [fromWled, setFromWled] = useState<Zone[]>();
   const wledParts = snapshot ? zonesFromSegments(snapshot.state.seg, total) : [];
   const useWledParts = () => {
@@ -85,10 +94,20 @@ export function ZonesPage() {
     if (wasSuggested) setSpacing(suggestedSpacing(v));
   };
 
-  const save = () => {
+  const save = async () => {
     const problems = validateLayout(layout);
     if (problems.length) return toast(problems[0]);
+    const timersChange = rotationPeriod(layout) !== rotationPeriod(saved);
     store.update('layout', layout);
+    if (timersChange) {
+      // The daily shift lives in WLED's timers: write them now.
+      try {
+        const r = await saveSchedule(settings.schedule, settings.autopilot, false);
+        if (r.errors.length) return toast(`House saved, but: ${r.errors.join(' ')}`);
+      } catch (e) {
+        return toast(`House saved, but the lights couldn't be updated: ${e instanceof Error ? e.message : e}`);
+      }
+    }
     toast('🏠 House saved');
     back();
   };
@@ -179,6 +198,14 @@ export function ZonesPage() {
       <h3>Space out the lights</h3>
       <p class="hint">Turn off lights in between so it looks like separate bulbs from the street. Every look uses this unless you change it for that look.</p>
       <SpacingPicker value={spacing} onChange={setSpacing} inches={inches} />
+      {spacing.skip > 0 && (
+        <Toggle
+          label="Move the lit lights over each day"
+          hint={`So every light takes its turn: each day the pattern moves over by one (WLED does it at noon, no phone needed).${spacing.lit + spacing.skip > 7 ? ' With more than 7 lights in the pattern, 7 of them take turns.' : ''}`}
+          checked={rotate}
+          onChange={setRotate}
+        />
+      )}
 
       <div class="buttons">
         <button class="primary" onClick={save}>Save</button>
