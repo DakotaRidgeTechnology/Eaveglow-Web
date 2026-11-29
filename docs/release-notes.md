@@ -1,9 +1,9 @@
 Eaveglow is a simple phone app for WLED that lives on the controller itself. It's one small web page you upload to the ESP32 running WLED, so there's no extra hardware, no cloud account and no app store.
 
 <p>
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.3.1/docs/screenshots/home.png" width="240">
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.3.1/docs/screenshots/editor.png" width="240">
-  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.3.1/docs/screenshots/autopilot.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/home.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/editor.png" width="240">
+  <img src="https://raw.githubusercontent.com/DakotaRidgeTechnology/Eaveglow-Web/v1.4.0/docs/screenshots/autopilot.png" width="240">
 </p>
 
 ## Install
@@ -13,6 +13,15 @@ Eaveglow is a simple phone app for WLED that lives on the controller itself. It'
 3. Open `http://<your-controller-ip>/eaveglow.htm` on your phone. On iPhone, use Share > Add to Home Screen.
 
 To update later, upload the new `eaveglow.htm.gz` over the old one. Your settings are kept.
+
+## New in 1.4.0
+
+Several of these ideas came from a contribution by @cmgj74. Thank you!
+
+- **Move the lit lights over each day.** With light spacing (like every 4th light), the same LEDs used to do all the work. Turn this on under House zones and the pattern moves over by one each day, so every light takes its turn. WLED does it by itself at midday, no phone needed.
+- **Make a look from your parts.** On "Make a look", 🤖 builds a look with matching effects and colors for each part of the house, chosen by the part's name (peaks, garage, front…). Type a word to get the same look again.
+- **Test on lights before saving.** Try a look on the whole house, props included, then keep it or restore what was on before.
+- **Use WLED's named segments as parts.** If you named segments in WLED, House zones can turn them into Eaveglow's parts in one tap.
 
 ## New in 1.3.1
 
