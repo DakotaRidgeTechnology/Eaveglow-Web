@@ -206,6 +206,16 @@ try {
     await page2.waitForTimeout(500);
     check(await page2.getByText('Team Spirit').first().isVisible(), 'a second phone sees the custom look');
 
+    // Generate a look from the house's parts (not saved).
+    await page.getByText('Make a look').click();
+    await page.getByLabel('Generate from this word').fill('halloween');
+    await page.getByRole('button', { name: /Make one from my parts/ }).click();
+    const partChips = await page.locator('.chips.parts .chip').allInnerTexts();
+    check(partChips.length === 4 && partChips[0].includes('Everything else') && partChips.includes('Roofline') && partChips.includes('Garage'), `generated look: base + one layer per part (${partChips.join(' | ')})`);
+    await page.screenshot({ path: `${shots}generate.png` });
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    check(JSON.parse(mock.files['/eaveglow.json']).customLooks.length === 1, 'generating a look does not save it');
+
     // Share the custom look as text, then import it as a new look.
     await page.locator('.tile', { has: page.getByText('Team Spirit', { exact: true }) }).first().getByTitle('Edit').click();
     await page.getByTitle('Share this look').click();
