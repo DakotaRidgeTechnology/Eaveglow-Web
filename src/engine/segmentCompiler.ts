@@ -195,24 +195,24 @@ export function compileLook(layout: HouseLayout, look: Look, catalog: EffectCata
 function buildRuns(layout: HouseLayout, look: Look, warnings: string[]): Run[] {
   const runs: Run[] = [];
   const total = layout.totalPixels;
-  let cursor = 0;
+  let covered = 0;
   effectiveZones(layout).forEach((zone, index) => {
-    const end = zone.start + zone.length;
-    const start = Math.max(zone.start, cursor);
-    const stop = Math.min(end, total);
-    if (zone.start < cursor) warnings.push(`"${zone.name}" overlaps another zone and was trimmed.`);
-    if (end > total) warnings.push(`"${zone.name}" goes past the last pixel and was trimmed.`);
+    const start = zone.start;
+    const stop = Math.min(start + zone.length, total);
+    if (start + zone.length > total) warnings.push(`"${zone.name}" goes past the last pixel and was trimmed.`);
     if (stop <= start) return;
-    if (start > cursor) runs.push({ start: cursor, stop: start, layer: null, reverse: false });
+    if (start > covered) runs.push({ start: covered, stop: start, layer: null, reverse: false });
     let layer: number | null = null;
     look.layers.forEach((l, li) => {
       if (!l.overlayEvery && targetMatches(l.target, zone, index)) layer = li;
     });
     const layerReverse = layer !== null && !!look.layers[layer].reverse;
+    // Keep the full range: overlapping segments are drawn by WLED in id order,
+    // so a later peak/apex zone sits on top of its roofline neighbour.
     runs.push({ start, stop, layer, reverse: layer === null ? false : !!zone.reversed !== layerReverse });
-    cursor = stop;
+    covered = Math.max(covered, stop);
   });
-  if (cursor < total) runs.push({ start: cursor, stop: total, layer: null, reverse: false });
+  if (covered < total) runs.push({ start: covered, stop: total, layer: null, reverse: false });
   return runs;
 }
 

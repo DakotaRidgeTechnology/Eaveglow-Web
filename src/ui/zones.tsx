@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app';
 import { builtinLooks } from '../engine/library';
-import { LightSpacing, SOLID_SPACING, Zone, newId, sequential, splitZone, zonesFromSegments, spacingEquals, suggestedSpacing, validateLayout } from '../engine/model';
+import { LightSpacing, SOLID_SPACING, Zone, newId, sequential, splitZone, zonesFromSegments, spacingEquals, suggestedSpacing, validateLayout, overlapWarnings } from '../engine/model';
 import { rotationPeriod } from '../engine/rotation';
 import { EffectCatalog, compileLook } from '../engine/segmentCompiler';
 import { backupFileName, makeBackup, readBackup } from '../engine/backup';
@@ -97,6 +97,8 @@ export function ZonesPage() {
   const save = async () => {
     const problems = validateLayout(layout);
     if (problems.length) return toast(problems[0]);
+    const warns = overlapWarnings(layout);
+    if (warns.length) toast(warns.map((w) => '⚠️ ' + w).join(' '));
     const timersChange = rotationPeriod(layout) !== rotationPeriod(saved);
     store.update('layout', layout);
     if (timersChange) {
