@@ -368,6 +368,27 @@ try {
 
       // The schedule goes to the prop controller too.
       await page.getByRole('button', { name: 'Back', exact: true }).click(); // House zones → Home
+      // Test a look on the lights: every controller gets its own segments, then Restore puts each back.
+      const segsBefore = { main: JSON.stringify(mock.state.seg), props: JSON.stringify(props.state.seg), trees: JSON.stringify(trees.state.seg) };
+      const activeBefore = JSON.parse(mock.files['/eaveglow.json']).activeLookId;
+      const segPosts = () => mock.log.filter((l) => l.path === '/json/state' && l.body.seg).length;
+      const postsBefore = segPosts();
+      await page.locator('.tile', { has: page.getByText('Team Spirit', { exact: true }) }).first().getByTitle('Edit').click();
+      await page.getByText('Test on lights: see it before saving').click();
+      await page.getByText('Trying this look on your lights').waitFor({ timeout: 20000 });
+      const fits = (segs, n) => segs.filter((x) => x.stop).every((x) => x.stop <= n);
+      check(segPosts() > postsBefore, 'test on lights: the roofline gets the look');
+      check(fits(props.state.seg, 17) && fits(trees.state.seg, 300), 'test on lights: each prop controller gets segments that fit its own lights');
+      check(JSON.stringify(props.state.seg.find((x) => x.start === 0)?.col) === '[[255,0,0]]', 'test on lights: candy canes keep their stripes');
+      await page.getByRole('button', { name: 'Restore previous look' }).click();
+      await page.getByText('Previous look is back').waitFor({ timeout: 20000 });
+      const strip = (j) => JSON.stringify(JSON.parse(j).map(({ id, start, stop, fx, col, pal, grp, spc, on }) => ({ id, start, stop, fx, col, pal, grp, spc, on })));
+      check(
+        strip(JSON.stringify(mock.state.seg)) === strip(segsBefore.main) && strip(JSON.stringify(props.state.seg)) === strip(segsBefore.props) && strip(JSON.stringify(trees.state.seg)) === strip(segsBefore.trees),
+        'restore puts every controller back as it was',
+      );
+      check(JSON.parse(mock.files['/eaveglow.json']).activeLookId === activeBefore, 'testing a look changes no settings');
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
       await page.getByTitle('Schedule').click();
       await page.locator('.card .toggle input').first().check(); // turned off by "restore old timers" above
       await page.getByText('Save to my lights').click();

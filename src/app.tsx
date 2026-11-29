@@ -2,8 +2,8 @@ import { createContext } from 'preact';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'preact/hooks';
 import { Autopilot, datesFingerprint, seasonPeriods } from './engine/autopilot';
 import { builtinLooks, holidayGroups } from './engine/library';
-import { Look, Schedule, WledSnapshot } from './engine/model';
-import { PropSync, describeFailures } from './engine/propSync';
+import { Look, Schedule, WledSnapshot, WledState } from './engine/model';
+import { PropSync, describeFailures, restoreState } from './engine/propSync';
 import { ScheduleResult, applySchedule } from './engine/scheduleService';
 import { browserTimezone, browserUtcOffsetMinutes } from './engine/timezones';
 import { CustomPaletteInstaller, customPalettesIn, paletteSlots } from './engine/customPalettes';
@@ -29,6 +29,10 @@ interface AppContext {
   /** Sends a state change (power, brightness, sleep timer) to every
    * controller; returns problems with the prop controllers. */
   setLights: (state: object) => Promise<string[]>;
+  /** Shows a look on every controller without saving anything; returns
+   * what was showing so `restoreLights` can put it back. */
+  testLook: (look: Look) => Promise<{ saved: SavedLights; notes: string[] }>;
+  restoreLights: (saved: SavedLights) => Promise<string[]>;
   propSync: PropSync;
   /** Writes the schedule (and seasons, if autopilot is on) to the
    * controller, then saves both to settings. */
@@ -37,6 +41,11 @@ interface AppContext {
   /** Back to the previous Eaveglow page, or Home if there isn't one (e.g.
    * a home-screen web app that reopened directly on this page). */
   back: () => void;
+}
+
+export interface SavedLights {
+  main: WledState;
+  props: Map<string, WledState>;
 }
 
 const Ctx = createContext<AppContext>(null as unknown as AppContext);
@@ -142,6 +151,28 @@ export function App() {
     [client, store, refresh, lookState, propSync],
   );
 
+  const testLook = useCallback(
+    async (look: Look) => {
+      const [main, props] = await Promise.all([client.fetchState(), propSync.saveStates()]);
+      const propsApplied = propSync.applyLook(look);
+      const { state, notes } = await lookState(look, await client.fetchSnapshot());
+      await client.setState(state);
+      notes.push(...describeFailures(await propsApplied));
+      return { saved: { main, props }, notes };
+    },
+    [client, propSync, lookState],
+  );
+
+  const restoreLights = useCallback(
+    async (saved: SavedLights) => {
+      const props = propSync.restoreStates(saved.props);
+      await client.setState(restoreState(saved.main, (await client.fetchState()).seg.length));
+      void refresh();
+      return describeFailures(await props);
+    },
+    [client, propSync, refresh],
+  );
+
   const setLights = useCallback(
     async (state: object) => {
       const props = propSync.setState(state);
@@ -226,7 +257,7 @@ export function App() {
     }
   }, []);
 
-  const ctx: AppContext = { client, store, settings, snapshot, offline: !!error, refresh, toast, applyLook, setLights, propSync, saveSchedule, go, back };
+  const ctx: AppContext = { client, store, settings, snapshot, offline: !!error, refresh, toast, applyLook, setLights, testLook, restoreLights, propSync, saveSchedule, go, back };
   const [page, arg] = path.split('/').filter(Boolean);
 
   return (

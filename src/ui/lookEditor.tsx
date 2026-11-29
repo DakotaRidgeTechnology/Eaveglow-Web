@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
-import { useApp } from '../app';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { SavedLights, useApp } from '../app';
 import { addPartLayer, copyStyleFrom, layerZoneIds, removeLayer, setLayerZones } from '../engine/lookEdits';
 import { builtinLooks, colorGroups, effectStyles, isCustomPalette, newCustomLook, paletteCandidates, palettePresets, styleCategories, styleForEffects } from '../engine/library';
 import { generateLookFromZones, seedFromText } from '../engine/lookGenerator';
@@ -11,7 +11,32 @@ import { Chip, Dialog, GradientBar, Header, SpacingPicker, StripPreview, Toggle,
 const EMOJIS = ['✨', '🎄', '🎅', '❄️', '🎃', '👻', '❤️', '🍀', '🐣', '🇺🇸', '🎆', '🦃', '🕎', '🪔', '🏈', '⚽', '🏀', '⚾', '🏒', '🎉', '🎂', '🌈', '🌊', '🔥', '🌙', '⭐', '🌸', '🦄'];
 
 export function LookEditor(props: { lookId?: string }) {
-  const { settings, store, snapshot, applyLook, toast, back } = useApp();
+  const { settings, store, snapshot, applyLook, testLook, restoreLights, toast, back } = useApp();
+  // While a look is being tried on the house: what was showing before.
+  const [tested, setTested] = useState<SavedLights>();
+  const testedRef = useRef<SavedLights>();
+  testedRef.current = tested;
+  const [testing, setTesting] = useState(false);
+  // Leaving the editor without saving puts the lights back.
+  useEffect(() => () => void (testedRef.current && restoreLights(testedRef.current).catch(() => undefined)), []);
+  const tryOnLights = async () => {
+    setTesting(true);
+    try {
+      const r = await testLook({ ...look, name: look.name.trim() || 'My Look' });
+      setTested((t) => t ?? r.saved); // keep the look from before the first test
+      toast(r.notes.length ? r.notes.join(' ') : '👀 Showing it on the lights. Not saved yet.');
+    } catch (e) {
+      toast(String(e instanceof Error ? e.message : e));
+    } finally {
+      setTesting(false);
+    }
+  };
+  const restore = async () => {
+    if (!tested) return;
+    const problems = await restoreLights(tested).catch((e) => [String(e instanceof Error ? e.message : e)]);
+    setTested(undefined);
+    toast(problems.length ? problems.join(' ') : 'Previous look is back.');
+  };
   const existing = settings.customLooks.find((l) => l.id === props.lookId);
   const [look, setLook] = useState<Look>(() => structuredClone(existing ?? newCustomLook()));
   const [active, setActive] = useState(0);
@@ -75,6 +100,9 @@ export function LookEditor(props: { lookId?: string }) {
   const save = async (apply: boolean) => {
     const final: Look = { ...look, name: look.name.trim() || 'My Look', category: CUSTOM_CATEGORY };
     store.update('customLooks', [...settings.customLooks.filter((l) => l.id !== final.id), final]);
+    const wasTesting = testedRef.current;
+    testedRef.current = undefined; // don't restore on the way out
+    if (!apply && wasTesting) await restoreLights(wasTesting).catch(() => undefined);
     if (apply) {
       try {
         const warnings = await applyLook(final);
@@ -122,6 +150,20 @@ export function LookEditor(props: { lookId?: string }) {
       <div class="sticky">
         <StripPreview layout={layout} segments={preview.segments} previews={preview.previewColors} showZones={false} />
       </div>
+      {snapshot &&
+        (tested ? (
+          <div class="banner action testing">
+            <span>👀 Trying this look on your lights</span>
+            <span class="row">
+              <button onClick={tryOnLights} disabled={testing}>Show changes</button>
+              <button class="primary" onClick={restore}>Restore previous look</button>
+            </span>
+          </div>
+        ) : (
+          <button class="banner action" onClick={tryOnLights} disabled={testing}>
+            {testing ? 'Sending to your lights…' : '👀 Test on lights: see it before saving'}
+          </button>
+        ))}
       {!existing && zones.length > 1 && (
         <section class="card generate">
           <div class="row">
