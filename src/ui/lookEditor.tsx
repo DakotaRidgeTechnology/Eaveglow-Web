@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app';
 import { addPartLayer, copyStyleFrom, layerZoneIds, removeLayer, setLayerZones } from '../engine/lookEdits';
 import { builtinLooks, colorGroups, effectStyles, isCustomPalette, newCustomLook, paletteCandidates, palettePresets, styleCategories, styleForEffects } from '../engine/library';
+import { generateLookFromZones, seedFromText } from '../engine/lookGenerator';
 import { decodeLook, encodeLook } from '../engine/lookShare';
 import { CUSTOM_CATEGORY, LayerTarget, Look, LookLayer, Rgb, SOLID_SPACING, effectiveZones, rgbEquals, spacingLabel } from '../engine/model';
 import { EffectCatalog, compileLook } from '../engine/segmentCompiler';
@@ -16,6 +17,7 @@ export function LookEditor(props: { lookId?: string }) {
   const [active, setActive] = useState(0);
   const [sharing, setSharing] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [seedText, setSeedText] = useState('');
   const layer = look.layers[active] ?? look.layers[0];
   const [category, setCategory] = useState(() => styleForEffects(layer.effect)?.category ?? 'steady');
   const [themes, setThemes] = useState(layer.palette.length > 0);
@@ -120,6 +122,33 @@ export function LookEditor(props: { lookId?: string }) {
       <div class="sticky">
         <StripPreview layout={layout} segments={preview.segments} previews={preview.previewColors} showZones={false} />
       </div>
+      {!existing && zones.length > 1 && (
+        <section class="card generate">
+          <div class="row">
+            <button
+              onClick={() => {
+                const typed = seedText.trim();
+                const generated = generateLookFromZones(zones, {
+                  name: look.name,
+                  emoji: '🤖',
+                  coherent: true,
+                  effects: snapshot?.effects,
+                  palettes: snapshot?.palettes,
+                  seed: typed ? seedFromText(typed) : undefined,
+                });
+                const next = { ...look, emoji: '🤖', layers: generated.layers };
+                setLook(next);
+                selectLayer(0, next);
+                toast(`🤖 One look for each of your ${zones.length} parts. Tap again for another.`);
+              }}
+            >
+              🤖 Make one from my parts
+            </button>
+            <input placeholder="Word (optional)" aria-label="Generate from this word" value={seedText} onInput={(e) => setSeedText(e.currentTarget.value)} />
+          </div>
+          <small class="hint">Picks matching effects and colors for each part by its name (peaks, garage…). The same word always gives the same look.</small>
+        </section>
+      )}
 
       <input class="name-input" value={look.name} placeholder="Name" onInput={(e) => setLook({ ...look, name: e.currentTarget.value })} />
       <div class="chips scroll">
