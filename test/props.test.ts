@@ -104,3 +104,16 @@ describe('props', () => {
     expect(custom.segments[0].col).toEqual([[0, 255, 0]]);
   });
 });
+
+describe('test on lights', () => {
+  it('restoring puts the old segments back and removes any added since', async () => {
+    const { restoreState } = await import('../src/engine/propSync');
+    const before = { on: false, bri: 90, seg: [{ id: 0, start: 0, stop: 12, fx: 0 }, { id: 1, start: 12, stop: 17, fx: 9 }] } as any;
+    expect(restoreState(before, 4)).toEqual({
+      on: false,
+      bri: 90,
+      transition: 0,
+      seg: [{ id: 0, start: 0, stop: 12, fx: 0 }, { id: 1, start: 12, stop: 17, fx: 9 }, { id: 2, stop: 0 }, { id: 3, stop: 0 }],
+    });
+  });
+});

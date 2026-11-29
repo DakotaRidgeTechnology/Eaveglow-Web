@@ -1,7 +1,7 @@
 // Drives the other WLED controllers (props) alongside the main one. Each
 // controller gets segments worked out for its own pixels, so spacing and
 // layouts never have to match (unlike WLED Sync).
-import { Look, WledSnapshot } from './model';
+import { Look, WledSnapshot, WledState } from './model';
 import { Controller, LEDMAP_NAME, Prop, buildLedmap, compileController, isIdentity, ledmapFile } from './props';
 import { EffectCatalog, toStateJson } from './segmentCompiler';
 import { WledClient } from './wledClient';
@@ -96,6 +96,28 @@ export class PropSync {
   applyLook = (look: Look) => this.each(async (c, client, props) => client.setState(await this.stateFor(c, props, look)));
 
   setState = (state: object) => this.each((_, client) => client.setState(state));
+
+  /** Each prop controller's current state (for "Test on lights"). */
+  async saveStates(): Promise<Map<string, WledState>> {
+    const saved = new Map<string, WledState>();
+    await this.each(async (c, client) => saved.set(c.id, await client.fetchState()));
+    return saved;
+  }
+
+  /** Puts each prop controller back the way `saveStates` found it. */
+  restoreStates = (saved: Map<string, WledState>) =>
+    this.each(async (c, client) => {
+      const before = saved.get(c.id);
+      if (before) await client.setState(restoreState(before, (await client.fetchState()).seg.length));
+    });
+}
+
+/** The state that puts a controller back as it was: its old segments, and
+ * any segments added since deleted. */
+export function restoreState(before: WledState, segmentsNow: number) {
+  const seg: object[] = before.seg.map((s) => ({ ...s }));
+  for (let id = before.seg.length; id < segmentsNow; id++) seg.push({ id, stop: 0 });
+  return { on: before.on, bri: before.bri, transition: 0, seg };
 }
 
 export class ForeignLedmapError extends Error {
