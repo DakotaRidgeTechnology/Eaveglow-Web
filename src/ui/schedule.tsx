@@ -3,6 +3,7 @@ import { useApp } from '../app';
 import { Autopilot, MAX_ROTATION, Season, SpecialDate, defaultAutopilot, describeMonthDay, seasonPeriods } from '../engine/autopilot';
 import { builtinLooks, holidayGroups } from '../engine/library';
 import { GeoLocation, Look, Schedule, ScheduleTime, ScheduleWindow, Weekdays, newId } from '../engine/model';
+import { Game, GameDay, fetchGames, upcomingGameDays } from '../engine/gameDays';
 import { capabilitiesFor, compileSchedule, WLED16 } from '../engine/scheduleCompiler';
 import { TIMERS_BACKUP, datedPresets, restoreOriginalTimers } from '../engine/scheduleService';
 import { SunTimes, sunTimes } from '../engine/sunTimes';
@@ -53,6 +54,7 @@ export function SchedulePage() {
   }, [client]);
   const [schedule, setSchedule] = useState<Schedule>(() => structuredClone(settings.schedule));
   const looks = useMemo(() => [...builtinLooks, ...settings.customLooks], [settings.customLooks]);
+  const [game, setGame] = useState<GameDay>(() => structuredClone(settings.gameDay ?? { enabled: false, lookId: NFL_LOOKS[0].id }));
   const [auto, setAuto] = useState<Autopilot>(() => structuredClone(settings.autopilot ?? defaultAutopilot(holidayGroups, builtinLooks)));
   const [zip, setZip] = useState('');
   const [country, setCountry] = useState('us');
@@ -96,6 +98,7 @@ export function SchedulePage() {
   const save = async () => {
     setSaving(true);
     try {
+      store.update('gameDay', game);
       const r = await saveSchedule(schedule, auto);
       if (r.errors.length) return toast(r.errors.join(' '));
       if (!backup) client.readFile(TIMERS_BACKUP).then((b) => Array.isArray(b?.timers) && setBackup(b), () => undefined);
@@ -193,6 +196,7 @@ export function SchedulePage() {
       </fieldset>
 
       <AutopilotCard autopilot={auto} onChange={setAuto} looks={looks} scheduleOn={schedule.enabled} />
+      <GameDayCard game={game} onChange={setGame} scheduleOn={schedule.enabled} />
 
       {schedule.enabled && check.errors.map((e) => <p key={e} class="hint warn">⚠️ {e}</p>)}
       <div class="buttons">
@@ -253,6 +257,73 @@ export function SchedulePage() {
         <button class="primary" onClick={() => setResult(undefined)}>OK</button>
       </Dialog>
     </main>
+  );
+}
+
+const NFL_LOOKS = builtinLooks.filter((l) => l.team);
+const fmtGame = (g: Game) =>
+  `${new Date(g.kickoff).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}, ${new Date(g.kickoff).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+
+/** A favorite NFL team's look on its game days (schedule read online, opt-in). */
+function GameDayCard(props: { game: GameDay; onChange: (g: GameDay) => void; scheduleOn: boolean }) {
+  const { game } = props;
+  const [status, setStatus] = useState<string>();
+  const look = NFL_LOOKS.find((l) => l.id === game.lookId);
+  const check = async (g: GameDay) => {
+    const team = NFL_LOOKS.find((l) => l.id === g.lookId)?.team;
+    if (!team) return;
+    setStatus('Checking the schedule…');
+    try {
+      const games = await fetchGames(team);
+      props.onChange({ ...g, games, checkedAt: new Date().toISOString() });
+      setStatus(games.length ? undefined : 'No upcoming games found.');
+    } catch {
+      setStatus("Couldn't read the schedule (is this phone online?). It'll try again next time Eaveglow opens.");
+    }
+  };
+  const days = upcomingGameDays(game.games);
+  return (
+    <section class={'card gameday' + (props.scheduleOn ? '' : ' dim')}>
+      <fieldset disabled={!props.scheduleOn}>
+        <Toggle
+          label={<b>🏈 Game day</b>}
+          hint={props.scheduleOn ? "Your team's look comes on at Time 1's on-time on days they play." : 'Turn on Automatic on & off to use game days.'}
+          checked={game.enabled}
+          onChange={(enabled) => {
+            const next = { ...game, enabled };
+            props.onChange(next);
+            if (enabled) void check(next);
+          }}
+        />
+        {game.enabled && (
+          <>
+            <select
+              aria-label="Your team"
+              value={game.lookId}
+              onChange={(e) => {
+                const next = { ...game, lookId: e.currentTarget.value, games: [], checkedAt: undefined };
+                props.onChange(next);
+                void check(next);
+              }}
+            >
+              {NFL_LOOKS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+            {status ? (
+              <p class="hint">{status}</p>
+            ) : (
+              <ul class="games">
+                {(game.games ?? []).slice(0, days.length).map((g) => <li key={g.kickoff}>{fmtGame(g)}: {g.name}</li>)}
+              </ul>
+            )}
+            <p class="hint">
+              The next {days.length || 'few'} game days go on your lights{look ? ` with ${look.name}` : ''}. Eaveglow reads the schedule from ESPN's
+              public data when it's opened (the only thing that leaves your network), so open it now and then during the season to keep
+              later games coming.
+            </p>
+          </>
+        )}
+      </fieldset>
+    </section>
   );
 }
 

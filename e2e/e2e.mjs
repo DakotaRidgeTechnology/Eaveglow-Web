@@ -315,6 +315,38 @@ try {
       check(restored.length === 1 && restored[0].macro === 3 && restored[0].hour === 7, 'old WLED timers restored');
       await page.getByRole('button', { name: 'Back' }).click();
 
+      // NFL section: team-color looks by division.
+      await page.getByRole('button', { name: /NFL$/ }).click();
+      await page.getByRole('button', { name: 'AFC West', exact: true }).click();
+      const westNames = await page.locator('.grid .tile .name').allInnerTexts();
+      check(westNames.length === 4 && westNames.includes('Kansas City Red & Gold'), `NFL section: AFC West shows 4 teams (${westNames.join(', ')})`);
+      await page.getByRole('button', { name: /^All/ }).click();
+
+      // Game day: ESPN's schedule (replaced by a test one) puts the team's look on game days.
+      const kickoff = new Date(Date.now() + 2 * 86400000);
+      kickoff.setHours(15, 25, 0, 0);
+      await page.route('https://site.api.espn.com/**', (route) =>
+        route.fulfill({
+          json: { events: route.request().url().includes('seasontype=3') ? [] : [{ date: kickoff.toISOString(), name: 'Denver Broncos at Kansas City Chiefs', competitions: [{ status: { type: { state: 'pre' } } }] }] },
+          headers: { 'access-control-allow-origin': '*' },
+        }),
+      );
+      await page.getByTitle('Schedule').click();
+      await page.locator('.card .toggle input').first().check();
+      await page.locator('.gameday .toggle input').check();
+      await page.getByLabel('Your team', { exact: true }).selectOption({ label: 'Kansas City Red & Gold' });
+      await page.getByText('Denver Broncos at Kansas City Chiefs', { exact: false }).waitFor();
+      await page.getByText('Save to my lights').click();
+      await page.getByText('Schedule saved').waitFor({ timeout: 20000 });
+      const gameIns = mock.log.filter((l) => l.path === '/json/cfg').at(-1).body.timers.ins;
+      const last = gameIns.at(-1);
+      check(
+        mock.presets[last.macro]?.n === 'Eaveglow game day: Kansas City Red & Gold' && last.start.mon === kickoff.getMonth() + 1 && last.start.day === kickoff.getDate() && last.end.day === kickoff.getDate(),
+        'game day: the team look runs on the game date, as the last timer',
+      );
+      await page.getByRole('button', { name: 'OK', exact: true }).click();
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
+
       // Backup: download, lose the custom look, restore it from the file.
       await page.getByTitle('House zones').click();
       check(await page.getByText(/^Eaveglow \d+\.\d+\.\d+$/).isVisible(), 'About shows the app version');

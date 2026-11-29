@@ -48,12 +48,27 @@ export interface ColorGroup {
 }
 
 export const lookCategories: string[] = data.lookCategories;
-export const builtinLooks = data.looks as unknown as Look[];
+/** NFL team-color looks, kept compact in library.json:
+ * [ESPN team abbreviation, name, division, color 1, color 2]. Two-color
+ * bulbs (Solid Pattern, one light each). */
+const nflLooks: Look[] = (data.nflTeams as [string, string, string, Rgb, Rgb][]).map(([team, name, group, a, b]) => ({
+  id: `builtin.nfl_${team.toLowerCase()}`,
+  name,
+  emoji: '🏈',
+  category: 'NFL',
+  group,
+  team,
+  layers: [{ target: { kind: 'all' }, effect: ['Solid Pattern'], palette: [], colors: [a, b], speed: 0, intensity: 0, reverse: false }],
+}));
+
+export const builtinLooks = [...(data.looks as unknown as Look[]), ...nflLooks];
 export const styleCategories: StyleCategory[] = data.styleCategories;
 export const effectStyles = data.styles as EffectStyle[];
 export const palettePresets = data.palettes as unknown as PalettePreset[];
 export const colorGroups = data.colorGroups as unknown as ColorGroup[];
 export const holidayGroups: HolidayGroup[] = data.holidays;
+/** NFL divisions: the sub-groups of the NFL category (like holidays). */
+export const teamGroups: { id: string; name: string }[] = data.teamGroups;
 
 export const styleById = (id: string) => effectStyles.find((s) => s.id === id);
 

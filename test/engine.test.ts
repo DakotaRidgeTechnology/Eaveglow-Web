@@ -1,4 +1,4 @@
-import { builtinLooks, effectStyles, lookCategories, palettePresets, colorGroups, styleById } from '../src/engine/library';
+import { builtinLooks, effectStyles, lookCategories, palettePresets, colorGroups, styleById, teamGroups } from '../src/engine/library';
 import { HouseLayout, Look, sequential, splitZone, zonesFromSegments, suggestedSpacing, spacingLabel, validateLayout } from '../src/engine/model';
 import { readFileSync } from 'node:fs';
 import { EffectCatalog, compileLook, parseEffectData, toStateJson } from '../src/engine/segmentCompiler';
@@ -19,11 +19,22 @@ const look = (id: string) => builtinLooks.find((l) => l.id === `builtin.${id}`)!
 
 describe('library (exported from the Flutter app)', () => {
   it('has the full catalogue', () => {
-    expect(builtinLooks.length).toBe(171);
+    expect(builtinLooks.length).toBe(203);
     expect(effectStyles.length).toBe(94);
     expect(palettePresets.length).toBe(70);
     expect(colorGroups.flatMap((g) => g.colors).length).toBe(66);
     for (const c of lookCategories) expect(builtinLooks.some((l) => l.category === c)).toBe(true);
+  });
+
+  it('NFL: 32 team-color looks, 4 per division, named by city and colors', () => {
+    const nfl = builtinLooks.filter((l) => l.category === 'NFL');
+    expect(nfl).toHaveLength(32);
+    expect(new Set(nfl.map((l) => l.team)).size).toBe(32);
+    for (const g of teamGroups) expect(nfl.filter((l) => l.group === g.id), g.name).toHaveLength(4);
+    // City + color names, not team nicknames (trademarks).
+    const nicknames = /chiefs|packers|cowboys|eagles|bears|giants|jets|patriots|steelers|raiders|49ers|niners|vikings|lions|bills|dolphins/i;
+    for (const l of nfl) expect(l.name, l.name).not.toMatch(nicknames);
+    expect(new Set(nfl.map((l) => l.name)).size).toBe(32);
   });
 
   it('every look compiles on WLED 0.15 and 16.0.1 without warnings', () => {
