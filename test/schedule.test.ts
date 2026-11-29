@@ -194,3 +194,23 @@ describe('timer backup', () => {
     expect(w.files[TIMERS_BACKUP]).toBeUndefined();
   });
 });
+
+describe('moving the lit lights each day (timers)', () => {
+  it('adds a preset and a midday timer per shift, sets today, and removes them when turned off', async () => {
+    const w = fakeWled();
+    const wed = new Date(2026, 10, 25, 9);
+    const r = await applySchedule(w.client, evening, 'UTC', 0, wed, undefined, 4);
+    expect(r.errors).toEqual([]);
+    const names = Object.values(w.presets).map((p: any) => p.n).filter((n: string) => n?.startsWith('Eaveglow shift: ')).sort();
+    expect(names).toEqual(['Eaveglow shift: 1 of 4', 'Eaveglow shift: 2 of 4', 'Eaveglow shift: 3 of 4', 'Eaveglow shift: 4 of 4']);
+    const timers = w.cfg.timers.ins.filter((t: any) => t.hour === 12);
+    expect(timers).toHaveLength(4);
+    expect(timers.reduce((m: number, t: any) => m | t.dow, 0)).toBe(0b1111111);
+    expect(timers.every((t: any) => w.presets[t.macro]?.n?.startsWith('Eaveglow shift: '))).toBe(true);
+    const lastShift = w.posts.filter((p) => p.path === '/json/state' && p.body.seg && !p.body.psave).at(-1)!.body;
+    expect(lastShift.seg[0]).toEqual({ id: 0, of: 2 }); // Wednesday
+    await applySchedule(w.client, evening, 'UTC', 0, wed);
+    expect(Object.values(w.presets).some((p: any) => p.n?.startsWith('Eaveglow shift: '))).toBe(false);
+    expect(w.cfg.timers.ins.some((t: any) => t.hour === 12)).toBe(false);
+  });
+});

@@ -187,3 +187,21 @@ Eaveglow reads each effect's metadata from `/json/fxdata` (the `@…` part of WL
 more non-black colors than the effect's slots, `compileLook` sends WLED's "* Colors Only" palette (colors 1-3).
 Looks with more than 3 colors need a real palette (Rainbow Wave uses "Rainbow"); a library test enforces this.
 `e2e/wled16-fxdata.json` is generated from WLED's source for the effects in `e2e/wled16-effects.json`.
+
+## Moving the lit lights each day
+
+With light spacing (e.g. every 4th light), the same LEDs would do all the work. With "Move the lit lights over
+each day" on, every LED takes a turn:
+
+- WLED's segment offset (`of`) is applied to the *physical* position after grouping/spacing and wraps within the
+  segment (`blendSegment` in `FX_fcn.cpp`), so `of: k` lights the next LED over. Overlay segments (Magic Icicles)
+  move with their base.
+- Weekday `k = weekday mod period` (Monday = 0; at most 7 positions take turns). Eaveglow saves one preset per
+  shift (`Eaveglow shift: k of P`) that only sets `{seg: [{id, of: k}, …]}` for every possible segment id; WLED
+  ignores ids that don't exist (no `stop`), so the presets work under any look. Midday timers (12:00, dow masks)
+  call them.
+- Looks applied by hand use today's shift. Presets saved for the schedule and autopilot leave `of` out, so they
+  don't undo the shift when they run (`toStateJson(…, offset = null)`).
+- Turning it off removes the shift presets and timers. Needs WLED 16 (0.15 has too few timer slots).
+- Seam: if a segment's length isn't a multiple of the spacing, the wrap can put two lit LEDs close together at
+  the segment's start on some days.

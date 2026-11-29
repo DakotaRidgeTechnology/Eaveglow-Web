@@ -1,6 +1,7 @@
 // Writes a Schedule to the controller, replacing all of its timers (port of
 // lib/app/schedule_service.dart; see docs/architecture.md → Scheduling).
 import { Period, rotationDays } from './autopilot';
+import { SHIFT_HOUR, SHIFT_PREFIX, shiftPlan, shiftPresetName, shiftState, todaysShift } from './rotation';
 import { Schedule } from './model';
 import { DatedPreset, SeasonalOn, capabilitiesFor, compileSchedule } from './scheduleCompiler';
 import { timezoneFor } from './timezones';
@@ -61,6 +62,8 @@ export async function applySchedule(
   utcOffsetMinutes: number,
   now = new Date(),
   seasons?: SeasonInput,
+  /** Lights in the spacing repeat when the lit lights move each day (1 = off). */
+  rotation = 1,
 ): Promise<ScheduleResult> {
   const snap = await client.fetchSnapshot();
   const caps = capabilitiesFor(snap.info.ver, snap.info.arch);
@@ -81,6 +84,17 @@ export async function applySchedule(
   const compiled = compileSchedule(schedule, placeholder(presetFor, presets.on ?? 0), presets.off ?? 0, caps, now);
 
   const warnings = [...compiled.warnings];
+  let timers = compiled.timers;
+  const rotate = rotation > 1 && !caps.legacy;
+  if (rotation > 1 && caps.legacy) warnings.push('Moving the lit lights each day needs WLED 16.');
+  if (rotate) {
+    const plan = shiftPlan(rotation);
+    if (timers.length + plan.length > caps.maxTimers) {
+      return { errors: [`Moving the lit lights each day needs ${plan.length} more WLED timers, but your controller allows ${caps.maxTimers}. Turn off some seasons or times.`], warnings };
+    }
+    const ids = await ensureShiftPresets(client, rotation, snap.info.maxSegments, now);
+    timers = [...timers, ...plan.map((p) => ({ en: 1, hour: SHIFT_HOUR, min: 0, macro: ids.get(p.shift) ?? 0, dow: p.dow, start: { mon: 1, day: 1 }, end: { mon: 12, day: 31 } }))];
+  }
   const tz = timezoneFor(timezone, utcOffsetMinutes);
   if (!tz.exact) {
     warnings.push(`WLED doesn't know your time zone (${timezone}), so it uses a fixed UTC offset. Save the schedule again after daylight saving time changes.`);
@@ -91,15 +105,43 @@ export async function applySchedule(
   await client.setConfig({
     ...preservedConfig(cfg),
     if: { ntp: { en: true, tz: tz.index, offset: tz.offsetSeconds, ...(loc ? { lt: loc.lat, ln: loc.lon } : {}) } },
-    timers: { ins: compiled.timers },
+    timers: { ins: timers },
   });
   if (!seasons) await deleteSeasonPresets(client);
+  if (!rotate) await deletePresetsNamed(client, SHIFT_PREFIX);
   // WLED recalculates sunrise/sunset when its clock jumps ≥60 s: nudge it.
   if (loc) {
     await client.setTime(new Date(now.getTime() - 61000));
     await client.setTime(now);
   }
   return { errors: [], warnings };
+}
+
+/**
+ * Saves the "move the lit lights over" presets (one per shift) and returns
+ * shift → preset id; then sets today's shift. Each preset only sets segment
+ * offsets, so it works under any look.
+ */
+async function ensureShiftPresets(client: WledClient, period: number, maxSegments: number, now: Date): Promise<Map<number, number>> {
+  const presets = await client.fetchPresets();
+  const existing = new Map<string, number>();
+  for (const [id, p] of Object.entries(presets)) if (p?.n?.startsWith(SHIFT_PREFIX)) existing.set(p.n, Number(id));
+  const plan = shiftPlan(period);
+  const names = new Map(plan.map((p) => [p.shift, shiftPresetName(p.shift, period)]));
+  const missing = plan.filter((p) => !existing.has(names.get(p.shift)!));
+  const free = freePresetIds(presets, missing.length);
+  if (free.length < missing.length) throw new WledError('Your controller has no free preset slots to move the lights each day. Delete a preset in WLED and try again.');
+  const ids = new Map<number, number>();
+  for (const p of plan) ids.set(p.shift, existing.get(names.get(p.shift)!) ?? free[missing.indexOf(p)]);
+  for (const p of missing) await client.setState({ ...shiftState(p.shift, maxSegments), psave: ids.get(p.shift), n: names.get(p.shift), o: true });
+  const wanted = new Set(names.values());
+  for (const [name, id] of existing) if (!wanted.has(name)) await client.setState({ pdel: id });
+  await client.setState(shiftState(todaysShift(period, now), maxSegments));
+  return ids;
+}
+
+async function deletePresetsNamed(client: WledClient, prefix: string) {
+  for (const [id, p] of Object.entries(await client.fetchPresets())) if (p?.n?.startsWith(prefix)) await client.setState({ pdel: Number(id) });
 }
 
 const isEaveglowPreset = (p: any) =>
