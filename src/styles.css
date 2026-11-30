@@ -134,6 +134,16 @@ input[role='switch']:checked::after { transform: translateX(20px); }
 .spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+a.ha-link {
+  display: block;
+  padding: 20px 0 96px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+a.ha-link:hover { text-decoration: underline; }
+
 .fab {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6;
   background: var(--accent); color: var(--on-accent); border: none; border-radius: 18px; padding: 14px 18px;
