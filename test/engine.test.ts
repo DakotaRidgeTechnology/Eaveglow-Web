@@ -1,5 +1,5 @@
 import { builtinLooks, effectStyles, lookCategories, palettePresets, colorGroups, styleById, teamGroups } from '../src/engine/library';
-import { HouseLayout, Look, sequential, splitZone, zonesFromSegments, suggestedSpacing, spacingLabel, validateLayout } from '../src/engine/model';
+import { HouseLayout, Look, sequential, splitZone, zonesFromSegments, suggestedSpacing, spacingLabel, validateLayout, overlapWarnings } from '../src/engine/model';
 import { readFileSync } from 'node:fs';
 import { EffectCatalog, compileLook, parseEffectData, toStateJson } from '../src/engine/segmentCompiler';
 import { wled015Effects, wled015Palettes } from './fixtures_wled015';
@@ -189,12 +189,16 @@ describe('segment compiler', () => {
     expect(splitZone(roof, [0, 120])).toEqual([roof]);
     // A 1-light peak: split after 40 and 41.
     expect(splitZone(roof, [40, 41]).map((z) => z.length)).toEqual([40, 1, 79]);
-    // Hand-set starts: a gap between parts is fine (those lights stay off); overlaps aren't.
+    // Hand-set starts: gaps stay off; overlaps are allowed and drawn in zone order.
     const gap: HouseLayout = { totalPixels: 200, zones: [zone('a', 0, 50), zone('b', 60, 40)], manualStarts: true };
     expect(validateLayout(gap)).toEqual([]);
     const segs = compileLook(gap, solid([255, 0, 0]), cat16).segments;
     expect(segs.map((s) => [s.start, s.stop, s.on])).toEqual([[0, 50, true], [50, 60, false], [60, 100, true], [100, 200, false]]);
-    expect(validateLayout({ totalPixels: 200, zones: [zone('a', 0, 50), zone('b', 40, 40)] })[0]).toMatch(/overlaps/);
+    const overlap: HouseLayout = { totalPixels: 100, zones: [zone('a', 0, 50), zone('b', 40, 40)], manualStarts: true };
+    expect(validateLayout(overlap)).toEqual([]);
+    expect(overlapWarnings(overlap)[0]).toMatch(/overlaps/);
+    const overlapSegs = compileLook(overlap, solid([255, 0, 0]), cat16).segments;
+    expect(overlapSegs.map((s) => [s.start, s.stop])).toEqual([[0, 50], [40, 80], [80, 100]]);
   });
 
   it("parts from WLED's named segments", () => {

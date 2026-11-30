@@ -121,14 +121,25 @@ export function splitZone(zone: Zone, after: number[]): Zone[] {
   }));
 }
 
+/** Overlapping zones are valid: WLED draws higher-id segments on top. */
+export function overlapWarnings(layout: HouseLayout): string[] {
+  const warnings: string[] = [];
+  const sorted = effectiveZones(layout);
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1];
+    if (sorted[i].start < prev.start + prev.length)
+      warnings.push(`"${sorted[i].name}" overlaps "${prev.name}" — it will draw on top.`);
+  }
+  return warnings;
+}
+
 export function validateLayout(layout: HouseLayout): string[] {
   const problems: string[] = [];
   if (layout.totalPixels <= 0) problems.push('The house needs at least one pixel.');
   const sorted = effectiveZones(layout);
-  sorted.forEach((z, i) => {
+  sorted.forEach((z) => {
     if (z.length <= 0) problems.push(`"${z.name}" needs at least one pixel.`);
     if (z.start + z.length > layout.totalPixels) problems.push(`"${z.name}" goes past the last pixel (${layout.totalPixels}).`);
-    if (i > 0 && z.start < sorted[i - 1].start + sorted[i - 1].length) problems.push(`"${z.name}" overlaps "${sorted[i - 1].name}".`);
   });
   return problems;
 }
