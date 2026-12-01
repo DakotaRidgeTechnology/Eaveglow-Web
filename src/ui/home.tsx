@@ -315,7 +315,7 @@ export function Home() {
         lookGrid(shown)
       )}
 
-      <a class="ha-link" href="https://github.com/cmgj74/holiday-light-sync" target="_blank" rel="noopener">
+      <a class="ha-link" href="https://github.com/cmgj74/holiday-light-scheduler-sync" target="_blank" rel="noopener">
         Home Assistant integration →
       </a>
 
