@@ -46,6 +46,8 @@ export function startMockWled(port = 8099, opts = {}) {
     if (req.method === 'OPTIONS') return send(res, 200, '', 'text/plain', { 'Access-Control-Allow-Methods': '*', 'Access-Control-Allow-Headers': '*' });
     if (req.method === 'POST' && path !== '/upload') log.push({ path, body: JSON.parse(raw.toString() || '{}') });
 
+    // Like WLED, an uncompressed file wins over its .gz.
+    if (path === '/eaveglow.htm' && files['/eaveglow.htm'] !== undefined) return send(res, 200, files['/eaveglow.htm'], 'text/html');
     if (path === '/eaveglow.htm') {
       const gz = new URL('../dist/eaveglow.htm.gz', import.meta.url);
       if (!existsSync(gz)) return send(res, 404, 'build first', 'text/plain');
@@ -93,6 +95,16 @@ export function startMockWled(port = 8099, opts = {}) {
       } else files[name] = await file.text();
       log.push({ path: '/upload', name: file.name });
       return send(res, 200, 'File Uploaded!', 'text/plain');
+    }
+    if (path === '/edit' && url.searchParams.get('func') === 'list') return send(res, 200, Object.entries(files).map(([n, f]) => ({ name: n.slice(1), type: 'file', size: f.length })));
+    if (path === '/edit' && url.searchParams.get('func') === 'delete') {
+      // WLED only deletes when the request shows where it came from (Origin or Referer).
+      if (!req.headers.origin && !req.headers.referer) return send(res, 403, 'CSRF blocked', 'text/plain');
+      const name = '/' + (url.searchParams.get('path') ?? '').replace(/^\//, '');
+      if (files[name] === undefined) return send(res, 404, 'Not found', 'text/plain');
+      delete files[name];
+      log.push({ path: '/edit', deleted: name });
+      return send(res, 200, 'File deleted', 'text/plain');
     }
     if (files[path] !== undefined) return send(res, 200, files[path]);
     send(res, 404, 'Not found', 'text/plain');

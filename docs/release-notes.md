@@ -12,7 +12,7 @@ Eaveglow is a simple phone app for WLED that lives on the controller itself. It'
 2. Open `http://<your-controller-ip>/edit` and upload both files. If WLED's settings are PIN-locked, unlock them first.
 3. Open `http://<your-controller-ip>/eaveglow.htm` on your phone. On iPhone, use Share > Add to Home Screen.
 
-To update later, upload the new `eaveglow.htm.gz` over the old one. Your settings are kept.
+To update later, upload the new `eaveglow.htm.gz` over the old one. Your settings are kept. If the list at `/edit` also has an `eaveglow.htm` (without `.gz`), delete it: WLED shows that file instead, so it would keep the old version.
 
 ## New in 1.6.0
 
