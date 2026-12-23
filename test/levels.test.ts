@@ -88,14 +88,13 @@ describe('retuned dim looks', () => {
 describe('dark looks moved to fuller effects', () => {
   it('use the new effect first, the old one as a fallback', () => {
     const swaps: [string, string, string][] = [
-      ['bouncing', 'Multi Comet', 'Bouncing Balls'], ['vd_love_bugs', 'Multi Comet', 'Bouncing Balls'], ['ea_bunny_hop', 'Multi Comet', 'Bouncing Balls'],
       ['ea_egg_hunt', 'Dynamic', 'Popcorn'], ['hw_trick_or_treat', 'Dynamic', 'Popcorn'], ['j4_firecrackers', 'Dynamic', 'Popcorn'],
       ['disco', 'Running', 'Dancing Shadows'],
     ];
     for (const [id, now, before] of swaps) expect(look(id).layers[0].effect).toEqual([now, before]);
     expect(look('disco').layers[0].palette).toEqual(['Party']);
-    // Multi Comet fades to color 2, so it's black; the comets alternate colors 1 and 3.
-    expect(look('bouncing').layers[0].colors).toEqual([[255, 0, 0], [0, 0, 0], [0, 255, 0]]);
+    for (const id of ['bouncing', 'vd_love_bugs', 'ea_bunny_hop']) expect(look(id).layers[0]).toMatchObject({ effect: ['Meteor Smooth', 'Meteor', 'Bouncing Balls'], intensity: 255 });
+    expect(look('bouncing').layers[0].colors).toEqual([[255, 0, 0], [0, 255, 0], [0, 0, 255]]);
   });
 
   it('Spooky Eyes glow over a dim purple (Halloween Eyes fills with color 2)', () => {

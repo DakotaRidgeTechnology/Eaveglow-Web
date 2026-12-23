@@ -1,0 +1,66 @@
+{
+ "measuredAt": "2026-12-23T22:57:11.333Z",
+ "wled": "16.0.1",
+ "leds": 889,
+ "bri": 128,
+ "spacing": {
+  "lit": 1,
+  "skip": 0
+ },
+ "looks": [
+  {
+   "id": "builtin.spooky_eyes",
+   "name": "Spooky Eyes",
+   "effects": [
+    "Halloween Eyes"
+   ],
+   "output": 0.02948200137495497,
+   "still": 0.17936925456540906
+  },
+  {
+   "id": "builtin.disco",
+   "name": "Disco",
+   "effects": [
+    "Running"
+   ],
+   "output": 0.12200772261997668,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.hw_trick_or_treat",
+   "name": "Trick or Treat",
+   "effects": [
+    "Dynamic"
+   ],
+   "output": 0.5123381235774707,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.ea_egg_hunt",
+   "name": "Egg Hunt",
+   "effects": [
+    "Dynamic"
+   ],
+   "output": 0.40433842753862903,
+   "still": 0.5969337384660517
+  },
+  {
+   "id": "builtin.j4_firecrackers",
+   "name": "Firecrackers",
+   "effects": [
+    "Dynamic"
+   ],
+   "output": 0.508481350832105,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.disco_fever",
+   "name": "Disco Fever",
+   "effects": [
+    "Strobe"
+   ],
+   "output": 0.6666666666666664,
+   "still": 0.6666666666666666
+  }
+ ]
+}
