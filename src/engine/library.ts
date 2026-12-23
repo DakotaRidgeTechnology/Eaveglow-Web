@@ -57,6 +57,7 @@ const nflLooks: Look[] = (data.nflTeams as [string, string, string, Rgb, Rgb][])
   emoji: '🏈',
   category: 'NFL',
   group,
+  ...((data as any).nflLevel ? { level: (data as any).nflLevel as number } : {}),
   team,
   layers: [{ target: { kind: 'all' }, effect: ['Solid Pattern'], palette: [], colors: [a, b], speed: 0, intensity: 0, reverse: false }],
 }));

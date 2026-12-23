@@ -220,3 +220,14 @@ each day" on, every LED takes a turn:
   (`checkTimers` → `applyPreset` only records the preset), so the team look wins. If the app isn't opened for a
   few weeks, later games aren't written.
 - The build is near its 60 KB limit (terser minification now; ~1 KB to spare).
+
+## Look brightness levels
+
+A look's `level` (1–100 %, default 100) becomes the WLED segment brightness (`bri`) of every segment it
+makes; props multiply it with their own brightness. Steady looks light every lit LED all the time, while
+twinkles, chases and theater effects light only part of them (WLED's Theater lights 1 LED in 3; Twinklefox
+has about 5/8 on at once, fading), so steady looks are turned down to about the brightness of a typical moving
+look. `scripts/measure-looks.ts` measures each look on a controller via `/json/live` (WLED's live colors, every
+n-th LED, master brightness applied, before gamma), against the same look standing still
+(`referenceLook` in `src/engine/lookLevels.ts`); `computeLevels` sets the target to the median of the moving
+looks, never goes below 35 %, and leaves flash effects (Lightning, Strobe, Fireworks…) at 100.

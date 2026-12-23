@@ -39,6 +39,25 @@ export function startMockWled(port = 8099, opts = {}) {
     }
     if (path === '/eaveglow-icon.png') return send(res, 200, readFileSync(new URL('../public/eaveglow-icon.png', import.meta.url)), 'image/png');
     if (path === '/json') return send(res, 200, { state, info: { name: opts.name ?? 'Roofline', ver: '16.0.1', arch: 'esp32', leds: { count: leds(), maxseg: 32 } }, effects, palettes });
+    if (path === '/json/info') return send(res, 200, { ver: '16.0.1', arch: 'esp32', leds: { count: leds(), maxseg: 32, maxpwr: 0 } });
+    // Live colors like WLED's /json/live (every n-th light, master brightness
+    // applied). Effects other than solid ones light every other light, so
+    // they measure dimmer.
+    if (path === '/json/live') {
+      const n = Math.floor((leds() - 1) / 256) + 1;
+      const out = [];
+      for (let i = 0; i < leds(); i += n) {
+        const s = state.on ? [...state.seg].reverse().find((x) => x.on !== false && i >= x.start && i < x.stop) : undefined;
+        let c = [0, 0, 0];
+        if (s) {
+          const lit = (i - s.start) % ((s.grp ?? 1) + (s.spc ?? 0)) < (s.grp ?? 1);
+          const steady = /^(Solid|Palette)/.test(effects[s.fx] ?? '');
+          if (lit && (steady || (i + Math.floor(Date.now() / 100)) % 2)) c = (s.col?.[0] ?? [255, 255, 255]).map((v) => Math.round((v * (s.bri ?? 255) * state.bri) / 65025));
+        }
+        out.push(c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase());
+      }
+      return send(res, 200, { leds: out, n });
+    }
     if (path === '/json/state') {
       if (req.method === 'POST') {
         const b = log.at(-1).body;

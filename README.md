@@ -103,6 +103,20 @@ The look, effect-style, palette, color and holiday library lives in `src/engine/
 tests check that every look works on WLED 0.15 and 16.0.1 and that custom palettes are valid. (It was originally
 exported from the Flutter app in DakotaRidgeTechnology/Eaveglow, which is no longer updated.)
 
+### Measuring look brightness
+
+Busy effects (twinkles, chases) light only part of the house at a time, so they look dimmer than steady
+looks. Each look has a brightness level that evens this out, worked out by measuring on real lights:
+
+```sh
+npm install
+npm run measure-looks -- 192.168.1.50      # your controller; about 25 minutes, the lights cycle through every look
+npx vite-node scripts/apply-levels.ts -- look-brightness.json   # writes the levels into src/engine/library.json
+```
+
+The measurement reads WLED's live colors (`/json/live`) while each look runs and while the same look stands
+still, and puts the lights back afterwards. `--only=nfl` measures only looks whose id contains `nfl`.
+
 ## License
 
 [MIT](LICENSE) © 2026 Dakota Ridge Technology

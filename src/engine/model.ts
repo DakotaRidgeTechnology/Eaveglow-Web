@@ -183,7 +183,13 @@ export interface Look {
   group?: string;
   /** NFL looks: the team's abbreviation in ESPN's data (e.g. 'KC'), for game days. */
   team?: string;
+  /** 1-100 % of the overall brightness, so busy looks and steady ones come out
+   * about as bright (WLED segment brightness); default 100. */
+  level?: number;
 }
+
+/** A look's level as WLED segment brightness (0-255). */
+export const levelBri = (look: Pick<Look, 'level'>) => Math.round((Math.min(100, Math.max(1, look.level ?? 100)) / 100) * 255);
 
 export const CUSTOM_CATEGORY = 'My Looks';
 

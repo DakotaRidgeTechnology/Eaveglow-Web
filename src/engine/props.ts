@@ -177,7 +177,7 @@ export function compileController(
     const showLook = (start: number, stop: number, bri: number) => {
       const c = compileLook({ totalPixels: stop - start, zones: [] }, look, catalog, maxSegments);
       warnings.push(...c.warnings);
-      for (const s of c.segments) base.push({ ...s, start: s.start + start, stop: s.stop + start, bri });
+      for (const s of c.segments) base.push({ ...s, start: s.start + start, stop: s.stop + start, bri: Math.round(((s.bri ?? 255) * bri) / 255) });
     };
     let cursor = 0;
     for (const p of [...props].sort((x, y) => x.start - y.start)) {
