@@ -51,7 +51,7 @@ If the controller's settings are locked with a PIN, unlock them first (WLED → 
 3. Settings (house zones, spacing, custom looks, schedule) are saved **on the controller** in `/eaveglow.json`,
    so every device sees the same thing. WLED's own UI is still at `http://<your-controller>/`.
 
-To update, rebuild and upload `eaveglow.htm.gz` again. Your settings are kept.
+To update, rebuild and upload `eaveglow.htm.gz` again. Your settings are kept. If the list at `/edit` also has an `eaveglow.htm` (without `.gz`), delete it: WLED shows that file instead, so it would keep the old version. `npm run install-to` does this for you.
 
 ## Features
 
