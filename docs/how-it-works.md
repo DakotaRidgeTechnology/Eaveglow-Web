@@ -224,10 +224,12 @@ each day" on, every LED takes a turn:
 ## Look brightness levels
 
 A look's `level` (1–100 %, default 100) becomes the WLED segment brightness (`bri`) of every segment it
-makes; props multiply it with their own brightness. Steady looks light every lit LED all the time, while
-twinkles, chases and theater effects light only part of them (WLED's Theater lights 1 LED in 3; Twinklefox
-has about 5/8 on at once, fading), so steady looks are turned down to about the brightness of a typical moving
-look. `scripts/measure-looks.ts` measures each look on a controller via `/json/live` (WLED's live colors, every
-n-th LED, master brightness applied, before gamma), against the same look standing still
-(`referenceLook` in `src/engine/lookLevels.ts`); `computeLevels` sets the target to the median of the moving
-looks, never goes below 35 %, and leaves flash effects (Lightning, Strobe, Fireworks…) at 100.
+makes; props multiply it with their own brightness. Looks give very different amounts of light: on a
+roofline measured with 889 lights (`docs/measurements/`), Cool White and the white chases gave 85–98 % of full
+output, the middle look 24 %, and sparse effects (Popcorn, Bouncing Balls, meteors) under 1 %.
+`scripts/measure-looks.ts` measures each look via WLED's live view (the `/ws` WebSocket's binary `L` frames, as
+WLED's Peek uses; `/json/live` is left out of standard builds), undoing gamma. `computeLevels` in
+`src/engine/lookLevels.ts` turns looks brighter than the median (flashes left out) down to it, never below
+35 %; flash effects stay at 100. Levels can't brighten a look, so the sparsest effects were retuned instead
+(densest settings; Sunrise at speed 0, which WLED shows as a static sun instead of a minutes-long fade from
+dark; dim Colorwaves looks moved to Flow).

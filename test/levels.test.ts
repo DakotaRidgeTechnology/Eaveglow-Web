@@ -1,5 +1,5 @@
 import { builtinLooks } from '../src/engine/library';
-import { FLASH_EFFECTS, MIN_LEVEL, Measured, computeLevels, lightOutput, referenceLook } from '../src/engine/lookLevels';
+import { FLASH_EFFECTS, MIN_LEVEL, Measured, computeLevels, lightOutput, mergeReports, referenceLook } from '../src/engine/lookLevels';
 import { decodeLook, encodeLook } from '../src/engine/lookShare';
 import { Look, levelBri } from '../src/engine/model';
 import { compileController } from '../src/engine/props';
@@ -54,12 +54,33 @@ describe('measuring', () => {
     expect(lightOutput(['808080'])).toBeCloseTo(0.22, 2); // half the value is about a fifth of the light
   });
 
-  it('turns looks brighter than the typical moving look down to it, with a floor; flashes stay', () => {
-    const m = (id: string, effect: string, lit: number): Measured => ({ id, name: id, effects: [effect], output: lit, still: 1 });
-    const rows = [m('solid', 'Solid', 1), m('a', 'Twinklefox', 0.3), m('b', 'Theater', 0.5), m('c', 'Colorwaves', 0.9), m('d', 'Chase 2', 0.2), m('flash', FLASH_EFFECTS[0], 0.05)];
+  it('turns looks brighter than the typical look down to it, with a floor; flashes stay', () => {
+    const m = (id: string, effect: string, output: number): Measured => ({ id, name: id, effects: [effect], output, still: 1 });
+    const rows = [m('white', 'Solid', 1), m('a', 'Twinklefox', 0.3), m('b', 'Theater', 0.5), m('c', 'Colorwaves', 0.9), m('blue', 'Solid', 0.2), m('flash', FLASH_EFFECTS[0], 0.05)];
     const { target, levels } = computeLevels(rows);
-    expect(target).toBe(0.4); // median of 0.3, 0.5, 0.9, 0.2
-    expect(Object.fromEntries(levels)).toEqual({ solid: 40, a: 100, b: 80, c: 44, d: 100, flash: 100 });
-    expect(computeLevels([m('solid', 'Solid', 1), m('dim', 'Twinkle', 0.1)]).levels.get('solid')).toBe(MIN_LEVEL);
+    expect(target).toBe(0.5); // median of every look but the flash
+    expect(Object.fromEntries(levels)).toEqual({ white: 50, a: 100, b: 100, c: 56, blue: 100, flash: 100 });
+    expect(computeLevels([m('white', 'Solid', 1), m('dim', 'Twinkle', 0.1), m('dimmer', 'Twinkle', 0.1)]).levels.get('white')).toBe(MIN_LEVEL);
+  });
+
+  it('a later report replaces earlier rows for the same looks', () => {
+    const m = (id: string, output: number): Measured => ({ id, name: id, effects: ['Solid'], output, still: 1 });
+    expect(mergeReports([{ looks: [m('a', 0.1), m('b', 0.2)] }, { looks: [m('a', 0.5)] }])).toEqual([m('a', 0.5), m('b', 0.2)]);
+  });
+});
+
+describe('retuned dim looks', () => {
+  it('Sunrise looks show the sun straight away (WLED: speed 0 = static sun)', () => {
+    for (const id of ['sunrise', 'ea_sunrise']) expect(look(id).layers[0]).toMatchObject({ effect: ['Sunrise'], speed: 0 });
+  });
+
+  it('sparse effects use their densest settings', () => {
+    for (const id of ['ea_egg_hunt', 'bouncing', 'disco', 'galaxy', 'bulbs_twinkle', 'icicles']) expect(look(id).layers[0].intensity).toBe(255);
+    expect(look('rainbow_chase').layers[0].intensity).toBe(0); // Theater gap 3 + intensity/16
+  });
+
+  it('dim Colorwaves looks use Flow, keeping their colors', () => {
+    for (const id of ['thanksgiving', 'tg_harvest', 'rainbow_wave']) expect(look(id).layers[0].effect).toEqual(['Flow', 'Colorwaves']);
+    expect(look('rainbow_wave').layers[0].palette).toEqual(['Rainbow']);
   });
 });

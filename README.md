@@ -111,11 +111,11 @@ looks. Each look has a brightness level that evens this out, worked out by measu
 ```sh
 npm install
 npm run measure-looks -- 192.168.1.50      # your controller; about 25 minutes, the lights cycle through every look
-npx vite-node scripts/apply-levels.ts -- look-brightness.json   # writes the levels into src/engine/library.json
+npx vite-node scripts/apply-levels.ts -- look-brightness.json   # writes the levels into src/engine/library.json (later reports replace earlier rows)
 ```
 
 The measurement reads WLED's live colors (over its WebSocket, like WLED's Peek view; needs Node 22 or newer) while each look runs and while the same look stands
-still, and puts the lights back afterwards. `--only=nfl` measures only looks whose id contains `nfl`.
+still, and puts the lights back afterwards. `--only=nfl,sunrise` measures only looks whose id contains one of those. Past measurements are in `docs/measurements/`.
 
 ## License
 

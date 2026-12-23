@@ -1,7 +1,7 @@
 // Measures how bright each built-in look really is on your lights.
 //
 //   npm run measure-looks -- 192.168.1.50            (every look, ~25 minutes)
-//   npm run measure-looks -- 192.168.1.50 --only=nfl (just ids containing "nfl")
+//   npm run measure-looks -- 192.168.1.50 --only=nfl,sunrise (ids containing any of these)
 //
 // For each look it shows the look for a few seconds and reads WLED's live
 // colors (/json/live), then shows the same look standing still for
@@ -23,7 +23,7 @@ const host = args.find((a) => !a.startsWith('--'));
 const only = args.find((a) => a.startsWith('--only='))?.slice(7);
 const quick = args.includes('--quick'); // for testing the script itself
 if (!host) {
-  console.error('Usage: npm run measure-looks -- <controller ip> [--only=<text in look id>]');
+  console.error('Usage: npm run measure-looks -- <controller ip> [--only=<part of a look id>,<another>]');
   process.exit(1);
 }
 const base = /^https?:\/\//.test(host) ? host.replace(/\/$/, '') : `http://${host}`;
@@ -125,7 +125,8 @@ async function main() {
   const installer = new CustomPaletteInstaller(client, () => settings.customPalettes ?? {}, () => undefined);
   const catalog = (extra: Record<string, number>) => new EffectCatalog(snap.effects, snap.palettes, extra, fxdata);
   const fxdata = await client.fetchFxData();
-  const looks = builtinLooks.filter((l) => !only || l.id.includes(only));
+  const wanted = only?.split(',').map((x) => x.trim()).filter(Boolean);
+  const looks = builtinLooks.filter((l) => !wanted?.length || wanted.some((w) => l.id.includes(w)));
   console.log(`${snap.info.name ?? 'WLED'} ${snap.info.ver}, ${snap.info.ledCount} lights, ${looks.length} looks (about ${Math.ceil((looks.length * 8.5) / 60)} minutes).`);
   if (raw?.leds?.maxpwr > 0) console.log(`Note: WLED's power limiter is on (${raw.leds.maxpwr} mA); it can make bright looks measure dimmer.`);
 
@@ -167,8 +168,8 @@ async function main() {
 
   const report = { measuredAt: new Date().toISOString(), wled: snap.info.ver, leds: snap.info.ledCount, bri: BRI, spacing: layout.spacing ?? null, looks: rows };
   writeFileSync(join(outDir, 'look-brightness.json'), JSON.stringify(report, null, 1));
-  const table = [...rows].sort((a, b) => showing(a) - showing(b)).map((r) => `| ${r.name} | ${r.effects.join(', ')} | ${Math.round(showing(r) * 100)}% |`);
-  writeFileSync(join(outDir, 'look-brightness.md'), `# Look brightness\n\nShare of each look's own colors that's lit on average (WLED ${snap.info.ver}, ${snap.info.ledCount} lights).\n\n| Look | Effect | Lit |\n|---|---|---|\n${table.join('\n')}\n`);
+  const table = [...rows].sort((a, b) => a.output - b.output).map((r) => `| ${r.name} | ${r.effects.join(', ')} | ${Math.round(r.output * 100)}% | ${Math.round(showing(r) * 100)}% |`);
+  writeFileSync(join(outDir, 'look-brightness.md'), `# Look brightness\n\nLight output (100% = every light full white) and share of each look's own colors that's lit, on average (WLED ${snap.info.ver}, ${snap.info.ledCount} lights).\n\n| Look | Effect | Light | Colors lit |\n|---|---|---|---|\n${table.join('\n')}\n`);
   console.log(`Wrote look-brightness.json and look-brightness.md in ${outDir}. Send look-brightness.json back.`);
 }
 

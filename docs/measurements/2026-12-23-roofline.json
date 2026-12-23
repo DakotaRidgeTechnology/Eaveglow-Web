@@ -1,0 +1,1843 @@
+{
+ "measuredAt": "2026-12-23T22:36:07.327Z",
+ "wled": "16.0.1",
+ "leds": 889,
+ "bri": 128,
+ "spacing": {
+  "lit": 1,
+  "skip": 0
+ },
+ "looks": [
+  {
+   "id": "builtin.warm_white",
+   "name": "Warm White",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.5036569675486285,
+   "still": 0.5036569675486285
+  },
+  {
+   "id": "builtin.soft_white",
+   "name": "Soft White",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.6177770147111553,
+   "still": 0.6177770147111553
+  },
+  {
+   "id": "builtin.cool_white",
+   "name": "Cool White",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.8527334150203867,
+   "still": 0.8527334150203867
+  },
+  {
+   "id": "builtin.candlelight",
+   "name": "Candlelight",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.39982812357346725,
+   "still": 0.3998281235734672
+  },
+  {
+   "id": "builtin.gold_glow",
+   "name": "Gold Glow",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.4699419128121017,
+   "still": 0.4699419128121014
+  },
+  {
+   "id": "builtin.cozy_candle",
+   "name": "Cozy Candle",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.15780294440069081,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.gentle_breathe",
+   "name": "Gentle Glow",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.1344489800224549,
+   "still": 0.5036569675486285
+  },
+  {
+   "id": "builtin.security",
+   "name": "Bright Security",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.7695484791833195,
+   "still": 0.7695484791833197
+  },
+  {
+   "id": "builtin.bulbs_classic",
+   "name": "Classic Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.3333333333333332,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.bulbs_red_green",
+   "name": "Red & Green Bulbs",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.3333333333333332,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.bulbs_red_white",
+   "name": "Red & White Bulbs",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.666291713535808,
+   "still": 0.6662917135358081
+  },
+  {
+   "id": "builtin.bulbs_blue_white",
+   "name": "Blue & White Bulbs",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.5927412481466642,
+   "still": 0.5927412481466641
+  },
+  {
+   "id": "builtin.bulbs_orange_purple",
+   "name": "Orange & Purple Bulbs",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.3947193763760302,
+   "still": 0.3947193763760303
+  },
+  {
+   "id": "builtin.bulbs_rwb",
+   "name": "Red, White & Blue Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.5553055868016498,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.bulbs_rgb",
+   "name": "Red, Green & Gold Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.3788183046783473,
+   "still": 0.3788183046783473
+  },
+  {
+   "id": "builtin.bulbs_pastel",
+   "name": "Pastel Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.6408470548448643,
+   "still": 0.6408470548448645
+  },
+  {
+   "id": "builtin.bulbs_retro",
+   "name": "Retro Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.3030567602200644,
+   "still": 0.3030567602200644
+  },
+  {
+   "id": "builtin.bulbs_warm",
+   "name": "Warm White Bulbs",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.12633914934009796,
+   "still": 0.12633914934009796
+  },
+  {
+   "id": "builtin.bulbs_twinkle",
+   "name": "Twinkling Bulbs",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.04486214064813131,
+   "still": 0.5036569675486285
+  },
+  {
+   "id": "builtin.candy_cane",
+   "name": "Candy Cane",
+   "effects": [
+    "Railway"
+   ],
+   "output": 0.6404165673259805,
+   "still": 0.6662917135358081
+  },
+  {
+   "id": "builtin.christmas_classic",
+   "name": "Christmas Classic",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.3333333333333332,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.twinkle_stars",
+   "name": "Twinkle Stars",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.12102044017502803,
+   "still": 0.25211175540961117
+  },
+  {
+   "id": "builtin.icicles",
+   "name": "Icicles",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.06441662105182415,
+   "still": 0.3281137897003018
+  },
+  {
+   "id": "builtin.snowfall",
+   "name": "Snowfall",
+   "effects": [
+    "Sparkle Dark"
+   ],
+   "output": 0.8527416977304529,
+   "still": 0.926283880409528
+  },
+  {
+   "id": "builtin.north_pole",
+   "name": "North Pole",
+   "effects": [
+    "Chase 2"
+   ],
+   "output": 0.6666666666666667,
+   "still": 0.6662917135358081
+  },
+  {
+   "id": "builtin.gingerbread",
+   "name": "Gingerbread",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.1388083035736462,
+   "still": 0.601125451595015
+  },
+  {
+   "id": "builtin.silent_night",
+   "name": "Silent Night",
+   "effects": [
+    "Fairytwinkle"
+   ],
+   "output": 0.42297234191641947,
+   "still": 0.2838198612203137
+  },
+  {
+   "id": "builtin.christmas_tree",
+   "name": "Tree Lights",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.07733626868454962,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.santas_sleigh",
+   "name": "Santa's Sleigh",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.04204564921435116,
+   "still": 0.40171445579458653
+  },
+  {
+   "id": "builtin.evergreen",
+   "name": "Evergreen Glitter",
+   "effects": [
+    "Solid Glitter"
+   ],
+   "output": 0.06409852243345622,
+   "still": 0.26662042818672077
+  },
+  {
+   "id": "builtin.halloween",
+   "name": "Halloween",
+   "effects": [
+    "Running"
+   ],
+   "output": 0.3329874037690504,
+   "still": 0.3947193763760303
+  },
+  {
+   "id": "builtin.pumpkin_patch",
+   "name": "Pumpkin Patch",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.13389808536701936,
+   "still": 0.3471506305371571
+  },
+  {
+   "id": "builtin.spooky_eyes",
+   "name": "Spooky Eyes",
+   "effects": [
+    "Halloween Eyes"
+   ],
+   "output": 0,
+   "still": 0.166854143232096
+  },
+  {
+   "id": "builtin.witches_brew",
+   "name": "Witch's Brew",
+   "effects": [
+    "Noise 1"
+   ],
+   "output": 0.2880195797366763,
+   "still": 0.34920221756254216
+  },
+  {
+   "id": "builtin.graveyard",
+   "name": "Graveyard Fog",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.12992164168074954,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.monster_mash",
+   "name": "Monster Mash",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.41805898250364254,
+   "still": 0.39827173298290236
+  },
+  {
+   "id": "builtin.haunted",
+   "name": "Haunted House",
+   "effects": [
+    "Lightning"
+   ],
+   "output": 0,
+   "still": 0.4268463101058115
+  },
+  {
+   "id": "builtin.new_year",
+   "name": "New Year's Eve",
+   "effects": [
+    "Fireworks Starburst"
+   ],
+   "output": 0.8946375284725969,
+   "still": 0.734672835997053
+  },
+  {
+   "id": "builtin.valentines",
+   "name": "Valentine's Day",
+   "effects": [
+    "Heartbeat"
+   ],
+   "output": 0.3953851182701142,
+   "still": 0.3990528068305629
+  },
+  {
+   "id": "builtin.st_patricks",
+   "name": "St. Patrick's Day",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.13264898536468284,
+   "still": 0.31375590432085804
+  },
+  {
+   "id": "builtin.easter",
+   "name": "Easter",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.07696411389293019,
+   "still": 0.6115412180907884
+  },
+  {
+   "id": "builtin.mardi_gras",
+   "name": "Mardi Gras",
+   "effects": [
+    "Chase 3"
+   ],
+   "output": 0.4088655485048349,
+   "still": 0.40859158697103043
+  },
+  {
+   "id": "builtin.cinco_de_mayo",
+   "name": "Cinco de Mayo",
+   "effects": [
+    "Tri Wipe"
+   ],
+   "output": 0.39583802024746895,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.july_4th",
+   "name": "July 4th",
+   "effects": [
+    "Tri Wipe"
+   ],
+   "output": 0.579265091863517,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.july_4th_fireworks",
+   "name": "Fourth Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.015606055899771588,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.memorial_day",
+   "name": "Memorial Day",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.5553055868016498,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.thanksgiving",
+   "name": "Thanksgiving",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.04673627353462315,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hanukkah",
+   "name": "Hanukkah",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.1325049786188263,
+   "still": 0.669743140154612
+  },
+  {
+   "id": "builtin.diwali",
+   "name": "Diwali",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.1029085290626324,
+   "still": 0.4699419128121014
+  },
+  {
+   "id": "builtin.pride",
+   "name": "Pride",
+   "effects": [
+    "Pride 2015"
+   ],
+   "output": 0.1470248583238623,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.birthday",
+   "name": "Birthday",
+   "effects": [
+    "Dynamic"
+   ],
+   "output": 0.3362392077749855,
+   "still": 0.4281153707576825
+  },
+  {
+   "id": "builtin.team_colors",
+   "name": "Blue & Orange",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.36397838392934323,
+   "still": 0.35017189835360246
+  },
+  {
+   "id": "builtin.team_red_gold",
+   "name": "Red & Gold",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.457502695141904,
+   "still": 0.4015607903508534
+  },
+  {
+   "id": "builtin.team_green_gold",
+   "name": "Green & Gold",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.4329556786987891,
+   "still": 0.26662042818672077
+  },
+  {
+   "id": "builtin.team_purple_gold",
+   "name": "Purple & Gold",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.46561766888464007,
+   "still": 0.44617059041901463
+  },
+  {
+   "id": "builtin.team_blue_white",
+   "name": "Blue & White",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.939922937518013,
+   "still": 0.669743140154612
+  },
+  {
+   "id": "builtin.team_red_white",
+   "name": "Red & White",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.9393700787401574,
+   "still": 0.6662917135358081
+  },
+  {
+   "id": "builtin.team_black_gold",
+   "name": "Black & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2352352656933502,
+   "still": 0.23523526569335007
+  },
+  {
+   "id": "builtin.team_green_white",
+   "name": "Green & White",
+   "effects": [
+    "Theater"
+   ],
+   "output": 0.9279420378404385,
+   "still": 0.6041260103579622
+  },
+  {
+   "id": "builtin.game_day",
+   "name": "Game Day Strobe",
+   "effects": [
+    "Chase Flash"
+   ],
+   "output": 0.3334091827253164,
+   "still": 0.35017189835360246
+  },
+  {
+   "id": "builtin.rainbow",
+   "name": "Rainbow",
+   "effects": [
+    "Rainbow"
+   ],
+   "output": 0.22142593028802687,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.rainbow_chase",
+   "name": "Rainbow Chase",
+   "effects": [
+    "Theater Rainbow"
+   ],
+   "output": 0.025482728355895084,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.fireworks",
+   "name": "Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.003447283784737868,
+   "still": 0.16953346103818426
+  },
+  {
+   "id": "builtin.confetti",
+   "name": "Confetti",
+   "effects": [
+    "Dynamic"
+   ],
+   "output": 0.33665037860826896,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.disco",
+   "name": "Disco",
+   "effects": [
+    "Dancing Shadows"
+   ],
+   "output": 0.01801714165005556,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.dance_party",
+   "name": "Dance Party",
+   "effects": [
+    "Bpm"
+   ],
+   "output": 0.10482517966911209,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.strobe_party",
+   "name": "Strobe Party",
+   "effects": [
+    "Strobe Rainbow"
+   ],
+   "output": 0,
+   "still": 1
+  },
+  {
+   "id": "builtin.comets",
+   "name": "Comets",
+   "effects": [
+    "Multi Comet"
+   ],
+   "output": 0.24445093248018904,
+   "still": 0.6666666666666666
+  },
+  {
+   "id": "builtin.bouncing",
+   "name": "Bouncy Balls",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.004311961004874393,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.popcorn",
+   "name": "Popcorn",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.3359153617452576,
+   "still": 0.46693829185732283
+  },
+  {
+   "id": "builtin.ocean",
+   "name": "Ocean",
+   "effects": [
+    "Pacifica"
+   ],
+   "output": 0.09788418992017146,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.aurora",
+   "name": "Aurora",
+   "effects": [
+    "Aurora"
+   ],
+   "output": 0.031168908629153842,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.sunset",
+   "name": "Sunset",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.13255049482259046,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.lava",
+   "name": "Lava",
+   "effects": [
+    "Noise 1"
+   ],
+   "output": 0.1967007276667503,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.forest",
+   "name": "Forest",
+   "effects": [
+    "Noise 1"
+   ],
+   "output": 0.18422458115089999,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.campfire",
+   "name": "Campfire",
+   "effects": [
+    "Fire 2012"
+   ],
+   "output": 0.042378881652376625,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.thunderstorm",
+   "name": "Thunderstorm",
+   "effects": [
+    "Lightning"
+   ],
+   "output": 0.06348762627413773,
+   "still": 0.4585544159165162
+  },
+  {
+   "id": "builtin.rain",
+   "name": "Rain",
+   "effects": [
+    "Rain"
+   ],
+   "output": 0.07707291642894999,
+   "still": 0.25331853148018674
+  },
+  {
+   "id": "builtin.fireflies",
+   "name": "Fireflies",
+   "effects": [
+    "Fairytwinkle"
+   ],
+   "output": 0.3653760744982894,
+   "still": 0.21146394330025456
+  },
+  {
+   "id": "builtin.sunrise",
+   "name": "Sunrise",
+   "effects": [
+    "Sunrise"
+   ],
+   "output": 0,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.hw_candy_corn",
+   "name": "Candy Corn",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.2224159156093582,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.hw_witch_potion",
+   "name": "Witch's Potion",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.1286193595741822,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hw_jack_glow",
+   "name": "Jack-o'-Lantern",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.09301341414484056,
+   "still": 0.3471506305371571
+  },
+  {
+   "id": "builtin.hw_spooky_flow",
+   "name": "Spooky Night",
+   "effects": [
+    "Palette"
+   ],
+   "output": 0.12338500885586981,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hw_blood_moon",
+   "name": "Blood Moon",
+   "effects": [
+    "Noise Pal"
+   ],
+   "output": 0.191853238607859,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.hw_ghost_lights",
+   "name": "Ghost Lights",
+   "effects": [
+    "Fairytwinkle"
+   ],
+   "output": 0.31767126489465974,
+   "still": 0.8527334150203867
+  },
+  {
+   "id": "builtin.hw_haunted_storm",
+   "name": "Haunted Storm",
+   "effects": [
+    "Breathe",
+    "Lightning"
+   ],
+   "output": 0.016275501354311453,
+   "still": 0.4263443996792899
+  },
+  {
+   "id": "builtin.hw_monster_bulbs",
+   "name": "Monster Bulbs",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.403943039144753,
+   "still": 0.4039430391447528
+  },
+  {
+   "id": "builtin.hw_creepy_crawl",
+   "name": "Creepy Crawl",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.04657752429487358,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hw_trick_or_treat",
+   "name": "Trick or Treat",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.0041601791796635,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.hw_cauldron",
+   "name": "Bubbling Cauldron",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.15228443329774477,
+   "still": 0.28768160243739416
+  },
+  {
+   "id": "builtin.xm_peppermint",
+   "name": "Peppermint Swirl",
+   "effects": [
+    "Palette"
+   ],
+   "output": 0.9145106861642297,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_candy_twinkle",
+   "name": "Candy Cane Twinkle",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.28535674868120964,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_grinch",
+   "name": "Grinch",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.10502032771558004,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_wonderland",
+   "name": "Winter Wonderland",
+   "effects": [
+    "Fairytwinkle"
+   ],
+   "output": 0.5387179294112652,
+   "still": 1
+  },
+  {
+   "id": "builtin.xm_snowflakes",
+   "name": "Snowflakes",
+   "effects": [
+    "Sparkle"
+   ],
+   "output": 0.06559451575383601,
+   "still": 0.532270535506993
+  },
+  {
+   "id": "builtin.xm_nutcracker",
+   "name": "Nutcracker March",
+   "effects": [
+    "Running"
+   ],
+   "output": 0.06396453550844128,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_ugly_sweater",
+   "name": "Ugly Sweater",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.05999459793688512,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_evergreen",
+   "name": "Evergreen & Gold",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.02847878787212535,
+   "still": 0.06375584577397522
+  },
+  {
+   "id": "builtin.xm_reindeer",
+   "name": "Reindeer Run",
+   "effects": [
+    "Multi Comet"
+   ],
+   "output": 0.20531920938718057,
+   "still": 0.4015607903508534
+  },
+  {
+   "id": "builtin.xm_north_pole",
+   "name": "North Pole Lights",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.2672331878107235,
+   "still": 1
+  },
+  {
+   "id": "builtin.xm_tree_farm",
+   "name": "Tree Farm",
+   "effects": [
+    "Twinklefox",
+    "Solid"
+   ],
+   "output": 0.4506507359674402,
+   "still": 0.44724669996448024
+  },
+  {
+   "id": "builtin.xm_silver_bells",
+   "name": "Silver Bells",
+   "effects": [
+    "Solid Glitter"
+   ],
+   "output": 0.8528742210915145,
+   "still": 0.926283880409528
+  },
+  {
+   "id": "builtin.ea_pastel_eggs",
+   "name": "Pastel Eggs",
+   "effects": [
+    "Palette"
+   ],
+   "output": 0.6629392479003448,
+   "still": 0.6115412180907884
+  },
+  {
+   "id": "builtin.ea_egg_hunt",
+   "name": "Egg Hunt",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.0038968708125376923,
+   "still": 0.5969337384660517
+  },
+  {
+   "id": "builtin.ea_spring_garden",
+   "name": "Spring Garden",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.25680517647220363,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.ea_bunny_hop",
+   "name": "Bunny Hop",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.00962845010787097,
+   "still": 0.6408470548448645
+  },
+  {
+   "id": "builtin.ea_jelly_beans",
+   "name": "Jelly Beans",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.19726164768582247,
+   "still": 0.4281153707576825
+  },
+  {
+   "id": "builtin.ea_cotton_tail",
+   "name": "Cotton Tail",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.22600531130267215,
+   "still": 0.6115412180907884
+  },
+  {
+   "id": "builtin.ea_sunrise",
+   "name": "Easter Sunrise",
+   "effects": [
+    "Sunrise"
+   ],
+   "output": 0,
+   "still": 0.4228628057055293
+  },
+  {
+   "id": "builtin.j4_old_glory",
+   "name": "Old Glory",
+   "effects": [
+    "Palette"
+   ],
+   "output": 0.3417904256349049,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.j4_stars_stripes",
+   "name": "Stars & Stripes",
+   "effects": [
+    "Railway",
+    "Sparkle"
+   ],
+   "output": 0.13868498820014855,
+   "still": 0.5495722287605076
+  },
+  {
+   "id": "builtin.j4_firecrackers",
+   "name": "Firecrackers",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.00595593066842225,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.j4_grand_finale",
+   "name": "Grand Finale",
+   "effects": [
+    "Fireworks Starburst"
+   ],
+   "output": 0.15454033786709984,
+   "still": 1
+  },
+  {
+   "id": "builtin.j4_sparklers",
+   "name": "Sparklers",
+   "effects": [
+    "PS Sparkler"
+   ],
+   "output": 0.9801347411161496,
+   "still": 0.820053161929363
+  },
+  {
+   "id": "builtin.j4_patriot_wave",
+   "name": "Patriotic Wave",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.21428767831546044,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.j4_liberty_chase",
+   "name": "Liberty Chase",
+   "effects": [
+    "Chase 3"
+   ],
+   "output": 0.5576677915260593,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.j4_rockets",
+   "name": "Rockets' Red Glare",
+   "effects": [
+    "Fireworks 1D"
+   ],
+   "output": 0.03643979406092236,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.tg_harvest",
+   "name": "Harvest Glow",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.050190584704257545,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.tg_leaves",
+   "name": "Falling Leaves",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.10879183351948336,
+   "still": 0.2009870120129675
+  },
+  {
+   "id": "builtin.tg_hearth",
+   "name": "Warm Hearth",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.10233287674049893,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.vd_sweetheart",
+   "name": "Sweetheart",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.21696402629250705,
+   "still": 0.3700555520358667
+  },
+  {
+   "id": "builtin.vd_love_bugs",
+   "name": "Love Bugs",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.0077273902654161186,
+   "still": 0.5868640604547551
+  },
+  {
+   "id": "builtin.sp_lucky_clover",
+   "name": "Lucky Clover",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.04645471659450653,
+   "still": 0.15792087562396792
+  },
+  {
+   "id": "builtin.sp_pot_of_gold",
+   "name": "Pot of Gold",
+   "effects": [
+    "Solid Glitter"
+   ],
+   "output": 0.2093323115615723,
+   "still": 0.3393950871730152
+  },
+  {
+   "id": "builtin.ny_champagne",
+   "name": "Champagne Toast",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.09381664121809354,
+   "still": 0.4699419128121014
+  },
+  {
+   "id": "builtin.ny_countdown",
+   "name": "Midnight Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.00853877955385306,
+   "still": 0.35000054214206927
+  },
+  {
+   "id": "builtin.hk_festival",
+   "name": "Festival of Lights",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.21597362904110398,
+   "still": 0.3402284305560413
+  },
+  {
+   "id": "builtin.hk_blue_silver",
+   "name": "Blue & Silver",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.1321812647516122,
+   "still": 0.5961926747654658
+  },
+  {
+   "id": "builtin.mg_carnival",
+   "name": "Carnival",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.17889152333904632,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.dw_diyas",
+   "name": "Diyas",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.15606554685988522,
+   "still": 0.4699419128121014
+  },
+  {
+   "id": "builtin.magic_icicles",
+   "name": "Magic Icicles",
+   "effects": [
+    "Solid",
+    "Fairytwinkle"
+   ],
+   "output": 0.21060061455961882,
+   "still": 0.16018385563979665
+  },
+  {
+   "id": "builtin.ocean_breeze",
+   "name": "Ocean Breeze",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.4290884579234624,
+   "still": 0.44565247130655977
+  },
+  {
+   "id": "builtin.sunset_glow",
+   "name": "Sunset Glow",
+   "effects": [
+    "Gradient"
+   ],
+   "output": 0.32140139912586535,
+   "still": 0.3298920043964082
+  },
+  {
+   "id": "builtin.neon_city",
+   "name": "Neon City",
+   "effects": [
+    "Running"
+   ],
+   "output": 0.5950814276999454,
+   "still": 0.6666666666666666
+  },
+  {
+   "id": "builtin.forest_canopy",
+   "name": "Forest Canopy",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.20442999959022173,
+   "still": 0.24515377613869166
+  },
+  {
+   "id": "builtin.galaxy",
+   "name": "Galaxy",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.036741538980300345,
+   "still": 0.269631472712975
+  },
+  {
+   "id": "builtin.festive_sparkle",
+   "name": "Festive Sparkle",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.33720290196912533,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.warm_amber",
+   "name": "Warm Amber",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.5020643421951066,
+   "still": 0.5020643421951066
+  },
+  {
+   "id": "builtin.christmas_warm",
+   "name": "Warm Christmas",
+   "effects": [
+    "Fire 2012"
+   ],
+   "output": 0.3619354485608122,
+   "still": 0.3046643832520462
+  },
+  {
+   "id": "builtin.christmas_ice",
+   "name": "Ice & Snow",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.3042900138456447,
+   "still": 0.8088772480116189
+  },
+  {
+   "id": "builtin.christmas_gold",
+   "name": "Gold & Red",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.3145912618156247,
+   "still": 0.36680955467623255
+  },
+  {
+   "id": "builtin.thanksgiving_harvest",
+   "name": "Harvest",
+   "effects": [
+    "Gradient"
+   ],
+   "output": 0.2559004724100909,
+   "still": 0.2625964524032548
+  },
+  {
+   "id": "builtin.thanksgiving_warm",
+   "name": "Warm Feast",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.3099162820081629,
+   "still": 0.30918076936296107
+  },
+  {
+   "id": "builtin.thanksgiving_glow",
+   "name": "Autumn Glow",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.20729092124408166,
+   "still": 0.38385329119425293
+  },
+  {
+   "id": "builtin.sport_team_blue",
+   "name": "Team Blue",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.10301823809378767,
+   "still": 0.1030182380937877
+  },
+  {
+   "id": "builtin.sport_team_green",
+   "name": "Team Green",
+   "effects": [
+    "Solid"
+   ],
+   "output": 0.24143461210976555,
+   "still": 0.24143461210976566
+  },
+  {
+   "id": "builtin.sport_team_combo",
+   "name": "Team Combo",
+   "effects": [
+    "Gradient"
+   ],
+   "output": 0.3602695213881576,
+   "still": 0.4477627242951058
+  },
+  {
+   "id": "builtin.sport_team_chase",
+   "name": "Team Chase",
+   "effects": [
+    "Chase 2"
+   ],
+   "output": 0.1720707261433826,
+   "still": 0.1721485756225817
+  },
+  {
+   "id": "builtin.sport_team_twinkle",
+   "name": "Team Twinkle",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.2432779808038874,
+   "still": 0.4477627242951058
+  },
+  {
+   "id": "builtin.disco_fever",
+   "name": "Disco Fever",
+   "effects": [
+    "Strobe"
+   ],
+   "output": 0.6666666666666664,
+   "still": 0.6666666666666666
+  },
+  {
+   "id": "builtin.neon_pulse",
+   "name": "Neon Pulse",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.4299049006771921,
+   "still": 0.5286576613165531
+  },
+  {
+   "id": "builtin.laser_show",
+   "name": "Laser Show",
+   "effects": [
+    "Chase 2"
+   ],
+   "output": 0.16666666666666666,
+   "still": 0.166854143232096
+  },
+  {
+   "id": "builtin.rainbow_wave",
+   "name": "Rainbow Wave",
+   "effects": [
+    "Colorwaves"
+   ],
+   "output": 0.09950420149498605,
+   "still": 0.4682663150672606
+  },
+  {
+   "id": "builtin.ocean_deep",
+   "name": "Deep Ocean",
+   "effects": [
+    "Pacifica"
+   ],
+   "output": 0.08510748102845278,
+   "still": 0.12549854341736763
+  },
+  {
+   "id": "builtin.northern_lights",
+   "name": "Northern Lights",
+   "effects": [
+    "Aurora"
+   ],
+   "output": 0.2841282161373936,
+   "still": 0.5152221001512858
+  },
+  {
+   "id": "builtin.cozy_evening",
+   "name": "Cozy Evening",
+   "effects": [
+    "Candle Multi"
+   ],
+   "output": 0.3858352432472786,
+   "still": 0.33638027933917203
+  },
+  {
+   "id": "builtin.morning_light",
+   "name": "Morning Light",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.7464709845125579,
+   "still": 0.7492406872854901
+  },
+  {
+   "id": "builtin.soft_glow",
+   "name": "Soft Glow",
+   "effects": [
+    "Fade"
+   ],
+   "output": 0.20522276125776817,
+   "still": 0.6323844943358921
+  },
+  {
+   "id": "builtin.starry_night",
+   "name": "Starry Night",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.28540041700513163,
+   "still": 0.8619909946498947
+  },
+  {
+   "id": "builtin.c7_classic",
+   "name": "C7 Classic",
+   "effects": [
+    "Solid Pattern Tri"
+   ],
+   "output": 0.4501976352209793,
+   "still": 0.45019763522097944
+  },
+  {
+   "id": "builtin.fairy_lights",
+   "name": "Fairy Lights",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.4990680430989697,
+   "still": 0.5571835025188546
+  },
+  {
+   "id": "builtin.led_strip_rainbow",
+   "name": "LED Rainbow",
+   "effects": [
+    "Rainbow"
+   ],
+   "output": 0.22252528071400152,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.drip_blue",
+   "name": "Blue Drip",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.43219158703556265,
+   "still": 0.337335159567419
+  },
+  {
+   "id": "builtin.drip_green",
+   "name": "Green Drip",
+   "effects": [
+    "Drip Drop"
+   ],
+   "output": 0.4378985112868845,
+   "still": 0.34195583609920993
+  },
+  {
+   "id": "builtin.drip_rainbow",
+   "name": "Rainbow Drip",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.4002383043940346,
+   "still": 0.4682663150672606
+  },
+  {
+   "id": "builtin.drip_warm",
+   "name": "Warm Drip",
+   "effects": [
+    "Drip Drop"
+   ],
+   "output": 0.3722144360990213,
+   "still": 0.411117226479273
+  },
+  {
+   "id": "builtin.drip_ice",
+   "name": "Ice Drip",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.6277354901182408,
+   "still": 0.8088772480116189
+  },
+  {
+   "id": "builtin.lightning_flash",
+   "name": "Lightning Flash",
+   "effects": [
+    "Blink"
+   ],
+   "output": 0.8619909946498951,
+   "still": 0.4314803066582672
+  },
+  {
+   "id": "builtin.sport_game_day",
+   "name": "Game Day",
+   "effects": [
+    "Chase 2"
+   ],
+   "output": 0.17224199499762055,
+   "still": 0.1721485756225817
+  },
+  {
+   "id": "builtin.sport_team_pride",
+   "name": "Team Pride",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.2454639588288602,
+   "still": 0.4477627242951058
+  },
+  {
+   "id": "builtin.nfl_buf",
+   "name": "Buffalo Blue & Red",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.21700502246307268,
+   "still": 0.21700502246307268
+  },
+  {
+   "id": "builtin.nfl_mia",
+   "name": "Miami Aqua & Orange",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.27252287395582664,
+   "still": 0.27252287395582664
+  },
+  {
+   "id": "builtin.nfl_ne",
+   "name": "New England Navy & Red",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.14728720651861016,
+   "still": 0.14728720651861016
+  },
+  {
+   "id": "builtin.nfl_nyj",
+   "name": "New York Green & White",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.5381335106273204,
+   "still": 0.5381335106273205
+  },
+  {
+   "id": "builtin.nfl_bal",
+   "name": "Baltimore Purple & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2283210122998606,
+   "still": 0.22832101229986063
+  },
+  {
+   "id": "builtin.nfl_cin",
+   "name": "Cincinnati Orange & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.17443566388434117,
+   "still": 0.17443566388434117
+  },
+  {
+   "id": "builtin.nfl_cle",
+   "name": "Cleveland Orange & Brown",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.19440779257373147,
+   "still": 0.19440779257373142
+  },
+  {
+   "id": "builtin.nfl_pit",
+   "name": "Pittsburgh Gold & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2467955623382135,
+   "still": 0.24679556233821343
+  },
+  {
+   "id": "builtin.nfl_hou",
+   "name": "Houston Navy & Red",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.17667445512718816,
+   "still": 0.17667445512718816
+  },
+  {
+   "id": "builtin.nfl_ind",
+   "name": "Indianapolis Blue & White",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.5866903258489506,
+   "still": 0.5866903258489509
+  },
+  {
+   "id": "builtin.nfl_jax",
+   "name": "Jacksonville Teal & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.24956287009574657,
+   "still": 0.24956287009574654
+  },
+  {
+   "id": "builtin.nfl_ten",
+   "name": "Tennessee Light Blue & Navy",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.18746333954644753,
+   "still": 0.18746333954644753
+  },
+  {
+   "id": "builtin.nfl_den",
+   "name": "Denver Orange & Navy",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2026303437769315,
+   "still": 0.2026303437769315
+  },
+  {
+   "id": "builtin.nfl_kc",
+   "name": "Kansas City Red & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.3820567785449358,
+   "still": 0.38205677854493597
+  },
+  {
+   "id": "builtin.nfl_lv",
+   "name": "Las Vegas Silver & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.20708189736516175,
+   "still": 0.20708189736516175
+  },
+  {
+   "id": "builtin.nfl_lac",
+   "name": "Los Angeles Powder Blue & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.3902512483406291,
+   "still": 0.3902512483406291
+  },
+  {
+   "id": "builtin.nfl_dal",
+   "name": "Dallas Blue & Silver",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2882505626108613,
+   "still": 0.28825056261086124
+  },
+  {
+   "id": "builtin.nfl_nyg",
+   "name": "New York Blue & Red",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.18385200791551118,
+   "still": 0.18385200791551112
+  },
+  {
+   "id": "builtin.nfl_phi",
+   "name": "Philadelphia Midnight Green & Silver",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2541383576994702,
+   "still": 0.25413835769947013
+  },
+  {
+   "id": "builtin.nfl_wsh",
+   "name": "Washington Burgundy & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.28626180897236764,
+   "still": 0.2862618089723676
+  },
+  {
+   "id": "builtin.nfl_chi",
+   "name": "Chicago Navy & Orange",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.17613060970163733,
+   "still": 0.17613060970163735
+  },
+  {
+   "id": "builtin.nfl_det",
+   "name": "Detroit Honolulu Blue & Silver",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.36251002470863897,
+   "still": 0.3625100247086389
+  },
+  {
+   "id": "builtin.nfl_gb",
+   "name": "Green Bay Green & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.27276782058572857,
+   "still": 0.27276782058572857
+  },
+  {
+   "id": "builtin.nfl_min",
+   "name": "Minnesota Purple & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.31967446429354845,
+   "still": 0.3196744642935484
+  },
+  {
+   "id": "builtin.nfl_atl",
+   "name": "Atlanta Red & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.0709956031143135,
+   "still": 0.07099560311431348
+  },
+  {
+   "id": "builtin.nfl_car",
+   "name": "Carolina Blue & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.1397853578273649,
+   "still": 0.1397853578273649
+  },
+  {
+   "id": "builtin.nfl_no",
+   "name": "New Orleans Gold & Black",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.2406369162470252,
+   "still": 0.2406369162470252
+  },
+  {
+   "id": "builtin.nfl_tb",
+   "name": "Tampa Bay Red & Pewter",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.15736292321388298,
+   "still": 0.15736292321388293
+  },
+  {
+   "id": "builtin.nfl_ari",
+   "name": "Arizona Red & White",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.5798160810810258,
+   "still": 0.579816081081026
+  },
+  {
+   "id": "builtin.nfl_lar",
+   "name": "Los Angeles Royal Blue & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.36820578807762144,
+   "still": 0.36820578807762133
+  },
+  {
+   "id": "builtin.nfl_sf",
+   "name": "San Francisco Red & Gold",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.21701840562075167,
+   "still": 0.21701840562075178
+  },
+  {
+   "id": "builtin.nfl_sea",
+   "name": "Seattle Navy & Green",
+   "effects": [
+    "Solid Pattern"
+   ],
+   "output": 0.16284819703010853,
+   "still": 0.16284819703010853
+  }
+ ]
+}
