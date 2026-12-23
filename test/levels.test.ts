@@ -75,12 +75,30 @@ describe('retuned dim looks', () => {
   });
 
   it('sparse effects use their densest settings', () => {
-    for (const id of ['ea_egg_hunt', 'bouncing', 'disco', 'galaxy', 'bulbs_twinkle', 'icicles']) expect(look(id).layers[0].intensity).toBe(255);
+    for (const id of ['galaxy', 'aurora', 'bulbs_twinkle', 'icicles']) expect(look(id).layers[0].intensity).toBe(255);
     expect(look('rainbow_chase').layers[0].intensity).toBe(0); // Theater gap 3 + intensity/16
   });
 
   it('dim Colorwaves looks use Flow, keeping their colors', () => {
     for (const id of ['thanksgiving', 'tg_harvest', 'rainbow_wave']) expect(look(id).layers[0].effect).toEqual(['Flow', 'Colorwaves']);
     expect(look('rainbow_wave').layers[0].palette).toEqual(['Rainbow']);
+  });
+});
+
+describe('dark looks moved to fuller effects', () => {
+  it('use the new effect first, the old one as a fallback', () => {
+    const swaps: [string, string, string][] = [
+      ['bouncing', 'Multi Comet', 'Bouncing Balls'], ['vd_love_bugs', 'Multi Comet', 'Bouncing Balls'], ['ea_bunny_hop', 'Multi Comet', 'Bouncing Balls'],
+      ['ea_egg_hunt', 'Dynamic', 'Popcorn'], ['hw_trick_or_treat', 'Dynamic', 'Popcorn'], ['j4_firecrackers', 'Dynamic', 'Popcorn'],
+      ['disco', 'Running', 'Dancing Shadows'],
+    ];
+    for (const [id, now, before] of swaps) expect(look(id).layers[0].effect).toEqual([now, before]);
+    expect(look('disco').layers[0].palette).toEqual(['Party']);
+    // Multi Comet fades to color 2, so it's black; the comets alternate colors 1 and 3.
+    expect(look('bouncing').layers[0].colors).toEqual([[255, 0, 0], [0, 0, 0], [0, 255, 0]]);
+  });
+
+  it('Spooky Eyes glow over a dim purple (Halloween Eyes fills with color 2)', () => {
+    expect(look('spooky_eyes').layers[0].colors[1]).toEqual([40, 0, 70]);
   });
 });
