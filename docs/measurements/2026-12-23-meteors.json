@@ -1,0 +1,39 @@
+{
+ "measuredAt": "2026-12-23T23:00:20.622Z",
+ "wled": "16.0.1",
+ "leds": 889,
+ "bri": 128,
+ "spacing": {
+  "lit": 1,
+  "skip": 0
+ },
+ "looks": [
+  {
+   "id": "builtin.bouncing",
+   "name": "Bouncy Balls",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.29881550378114896,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.ea_bunny_hop",
+   "name": "Bunny Hop",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.5999358694778802,
+   "still": 0.6408470548448645
+  },
+  {
+   "id": "builtin.vd_love_bugs",
+   "name": "Love Bugs",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.5421217672204393,
+   "still": 0.5868640604547551
+  }
+ ]
+}
