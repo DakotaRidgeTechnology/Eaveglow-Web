@@ -114,7 +114,7 @@ npm run measure-looks -- 192.168.1.50      # your controller; about 25 minutes, 
 npx vite-node scripts/apply-levels.ts -- look-brightness.json   # writes the levels into src/engine/library.json
 ```
 
-The measurement reads WLED's live colors (`/json/live`) while each look runs and while the same look stands
+The measurement reads WLED's live colors (over its WebSocket, like WLED's Peek view; needs Node 22 or newer) while each look runs and while the same look stands
 still, and puts the lights back afterwards. `--only=nfl` measures only looks whose id contains `nfl`.
 
 ## License

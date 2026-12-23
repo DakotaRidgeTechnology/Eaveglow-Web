@@ -33,10 +33,54 @@ const BRI = 128;
 // npm runs scripts in the project folder; write where the command was typed.
 const outDir = process.env.INIT_CWD ?? process.cwd();
 
+// Live colors. WLED's standard builds share them over its WebSocket (what
+// WLED's own "Peek" view uses: binary frames 'L', version, then R,G,B per
+// light, up to 1024 lights); /json/live is only in some builds.
+let socket: WebSocket | undefined;
+let latest: string[] = [];
+let frames = 0;
+
+function connectLive(): Promise<boolean> {
+  const WS = (globalThis as any).WebSocket as typeof WebSocket | undefined;
+  if (!WS) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const s = new WS(base.replace(/^http/, 'ws') + '/ws');
+    s.binaryType = 'arraybuffer';
+    const give = setTimeout(() => (s.close(), resolve(false)), 5000);
+    s.onopen = () => s.send(JSON.stringify({ lv: true }));
+    s.onmessage = (e) => {
+      if (typeof e.data === 'string') return;
+      const b = new Uint8Array(e.data as ArrayBuffer);
+      if (b[0] !== 0x4c) return; // 'L'
+      const out: string[] = [];
+      for (let i = b[1] === 2 ? 4 : 2; i + 2 < b.length; i += 3) out.push(((b[i] << 16) | (b[i + 1] << 8) | b[i + 2]).toString(16).padStart(6, '0'));
+      latest = out;
+      frames++;
+      if (socket !== s) {
+        socket = s;
+        clearTimeout(give);
+        resolve(true);
+      }
+    };
+    s.onerror = () => (clearTimeout(give), resolve(false));
+    s.onclose = () => socket === s && (socket = undefined);
+  });
+}
+
+let noSocket = false;
+
 async function live(): Promise<string[]> {
-  const res = await fetch(`${base}/json/live`, { signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`/json/live answered ${res.status}`);
-  return ((await res.json()).leds ?? []) as string[];
+  if (!socket && !noSocket && !(await connectLive())) noSocket = true;
+  if (!socket) {
+    const res = await fetch(`${base}/json/live`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`Couldn't read the live colors: no WebSocket connection, and /json/live answered ${res.status}. Use Node 22 or newer, and close WLED's Peek view if it's open.`);
+    return ((await res.json()).leds ?? []) as string[];
+  }
+  // A fresh frame, not one from before the look changed.
+  const seen = frames;
+  for (let t = 0; frames === seen && t < 40; t++) await sleep(50);
+  if (frames === seen) throw new Error('WLED stopped sending live colors (is the Peek view open in another browser?).');
+  return latest;
 }
 
 /** Average light output over `samples` reads, `gap` ms apart. */
@@ -92,6 +136,7 @@ async function main() {
       console.log(`${String(i + 1).padStart(3)}/${looks.length}  ${Math.round(showing(row) * 100).toString().padStart(3)}%  ${look.name} (${row.effects.join(', ')})`);
     }
   } finally {
+    socket?.close();
     await restore();
   }
 
