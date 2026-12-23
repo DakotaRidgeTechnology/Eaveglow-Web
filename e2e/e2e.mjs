@@ -439,15 +439,18 @@ try {
       await page.getByRole('button', { name: 'Back' }).click();
 
       // Prop controller offline: the main lights still change, and the message says which controller failed.
-      await new Promise((r) => props.server.close(r));
+      // Cut open keep-alive connections first: close() waits for them to end.
+      const propsClosed = new Promise((r) => props.server.close(r));
       props.server.closeAllConnections?.();
+      await propsClosed;
       await page.locator('.tile', { has: page.getByText('Warm White', { exact: true }) }).first().click();
       await page.locator('.toast', { hasText: 'Props (localhost:8096)' }).waitFor({ timeout: 15000 });
       check(true, 'an offline prop controller is named, the main look still applies');
 
       // Controller unreachable: a clear banner, then it recovers by itself.
-      await new Promise((r) => mock.server.close(r) || setTimeout(r, 300));
+      const mockClosed = new Promise((r) => mock.server.close(r));
       mock.server.closeAllConnections?.();
+      await mockClosed;
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await page.locator('.banner.error', { hasText: "Couldn't reach your lights" }).waitFor({ timeout: 10000 });
       check(true, 'offline banner shown when the controller is unreachable');
