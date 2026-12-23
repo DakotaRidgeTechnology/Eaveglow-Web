@@ -63,11 +63,22 @@ function connectLive(): Promise<boolean> {
       }
     };
     s.onerror = () => (clearTimeout(give), resolve(false));
-    s.onclose = () => socket === s && (socket = undefined);
+    s.onclose = (e) => {
+      lastClose = e.code;
+      if (socket === s) socket = undefined;
+    };
   });
 }
 
 let noSocket = false;
+let lastClose: number | undefined;
+let recoveries = 0;
+
+/** Waits for a frame newer than `seen`; false after `ms`. */
+async function freshFrame(seen: number, ms: number) {
+  for (let t = 0; frames === seen && t < ms / 50; t++) await sleep(50);
+  return frames !== seen;
+}
 
 async function live(): Promise<string[]> {
   if (!socket && !noSocket && !(await connectLive())) noSocket = true;
@@ -76,11 +87,24 @@ async function live(): Promise<string[]> {
     if (!res.ok) throw new Error(`Couldn't read the live colors: no WebSocket connection, and /json/live answered ${res.status}. Use Node 22 or newer, and close WLED's Peek view if it's open.`);
     return ((await res.json()).leds ?? []) as string[];
   }
-  // A fresh frame, not one from before the look changed.
+  // A fresh frame, not one from before the look changed. WLED pauses live
+  // frames while its send queue is busy (each look change is broadcast to
+  // every viewer) and can drop connections when short of memory, so ask
+  // again, then reconnect, before giving up.
   const seen = frames;
-  for (let t = 0; frames === seen && t < 40; t++) await sleep(50);
-  if (frames === seen) throw new Error('WLED stopped sending live colors (is the Peek view open in another browser?).');
-  return latest;
+  if (await freshFrame(seen, 1500)) return latest;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    recoveries++;
+    if (socket && attempt === 0) socket.send(JSON.stringify({ lv: true }));
+    else {
+      socket?.close();
+      socket = undefined;
+      await sleep(500);
+      if (!(await connectLive())) continue;
+    }
+    if (await freshFrame(seen, 2500)) return latest;
+  }
+  throw new Error(`WLED stopped sending live colors${lastClose ? ` (it closed the connection, code ${lastClose})` : ''}. Close WLED's Peek view if it's open in a browser, and try again.`);
 }
 
 /** Average light output over `samples` reads, `gap` ms apart. */
@@ -136,6 +160,7 @@ async function main() {
       console.log(`${String(i + 1).padStart(3)}/${looks.length}  ${Math.round(showing(row) * 100).toString().padStart(3)}%  ${look.name} (${row.effects.join(', ')})`);
     }
   } finally {
+    if (recoveries) console.log(`(The live view needed ${recoveries} retries.)`);
     socket?.close();
     await restore();
   }

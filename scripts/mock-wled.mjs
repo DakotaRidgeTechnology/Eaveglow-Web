@@ -30,6 +30,7 @@ export function startMockWled(port = 8099, opts = {}) {
       return (s.col?.[0] ?? [255, 255, 255]).map((v) => Math.round((v * (s.bri ?? 255) * (masterBri ? state.bri : 255)) / 65025));
     });
 
+  let liveStalled = false;
   const send = (res, code, body, type = 'application/json', extra = {}) => {
     res.writeHead(code, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', ...extra });
     res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -61,6 +62,7 @@ export function startMockWled(port = 8099, opts = {}) {
     if (path === '/json/state') {
       if (req.method === 'POST') {
         const b = log.at(-1).body;
+        if (opts.liveStalls) liveStalled = true; // like a busy WLED: live frames stop until asked again
         if ('on' in b) state.on = b.on;
         if ('bri' in b) state.bri = b.bri;
         if (b.seg) state.seg = b.seg.filter((s) => s.stop !== 0);
@@ -109,7 +111,9 @@ export function startMockWled(port = 8099, opts = {}) {
         const text = Buffer.from(d.subarray(off + 4).map((b, i) => b ^ mask[i % 4])).toString();
         if (!text.includes('"lv"')) return;
       }
+      liveStalled = false;
       timer ??= setInterval(() => {
+        if (liveStalled) return;
         const payload = Buffer.from([0x4c, 1, ...liveColors().flat()]);
         const head = payload.length < 126 ? Buffer.from([0x82, payload.length]) : Buffer.from([0x82, 126, payload.length >> 8, payload.length & 255]);
         socket.write(Buffer.concat([head, payload]));
@@ -123,6 +127,6 @@ export function startMockWled(port = 8099, opts = {}) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('mock-wled.mjs')) {
-  const m = startMockWled(+(process.argv[2] ?? 8099));
+  const m = startMockWled(+(process.argv[2] ?? 8099), { liveStalls: !!process.env.LIVE_STALLS });
   console.log(`Mock WLED on ${m.url}/eaveglow.htm`);
 }
