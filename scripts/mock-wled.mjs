@@ -3,6 +3,7 @@
 // a file system with /upload. Usage: node scripts/mock-wled.mjs [port]
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 /** `opts.leds` / `opts.name` / `opts.outputs` ([[start, len]…]) make a second, different controller. */
 export function startMockWled(port = 8099, opts = {}) {
@@ -17,6 +18,19 @@ export function startMockWled(port = 8099, opts = {}) {
   let cfg = { hw: { led: { total: leds(), rgbwm: 3, fps: 42, ins: outputs.map(([start, len]) => ({ start, len, type: 22 })) } }, light: { gc: { bri: 1, col: 2.2, val: 2.2 } }, timers: { ins: [{ en: 1, hour: 7, min: 0, macro: 3 }] } };
   const presets = { 0: {}, 3: { n: 'Morning' } };
 
+  // What the lights show, like WLED's live view. Effects other than solid
+  // ones light every other light, so they measure dimmer.
+  const liveColors = (masterBri = false) =>
+    Array.from({ length: leds() }, (_, i) => {
+      const s = state.on ? [...state.seg].reverse().find((x) => x.on !== false && i >= x.start && i < x.stop) : undefined;
+      if (!s) return [0, 0, 0];
+      const lit = (i - s.start) % ((s.grp ?? 1) + (s.spc ?? 0)) < (s.grp ?? 1);
+      const steady = /^(Solid|Palette)/.test(effects[s.fx] ?? '');
+      if (!lit || !(steady || (i + Math.floor(Date.now() / 100)) % 2)) return [0, 0, 0];
+      return (s.col?.[0] ?? [255, 255, 255]).map((v) => Math.round((v * (s.bri ?? 255) * (masterBri ? state.bri : 255)) / 65025));
+    });
+
+  let liveStalled = false;
   const send = (res, code, body, type = 'application/json', extra = {}) => {
     res.writeHead(code, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', ...extra });
     res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -39,9 +53,16 @@ export function startMockWled(port = 8099, opts = {}) {
     }
     if (path === '/eaveglow-icon.png') return send(res, 200, readFileSync(new URL('../public/eaveglow-icon.png', import.meta.url)), 'image/png');
     if (path === '/json') return send(res, 200, { state, info: { name: opts.name ?? 'Roofline', ver: '16.0.1', arch: 'esp32', leds: { count: leds(), maxseg: 32 } }, effects, palettes });
+    if (path === '/json/info') return send(res, 200, { ver: '16.0.1', arch: 'esp32', leds: { count: leds(), maxseg: 32, maxpwr: 0 } });
+    // WLED's standard builds don't serve /json/live (501); live colors come over the WebSocket.
+    if (path === '/json/live') {
+      if (!opts.jsonLive) return send(res, 501, 'Not implemented', 'text/plain');
+      return send(res, 200, { leds: liveColors(true).map((c) => c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()), n: 1 });
+    }
     if (path === '/json/state') {
       if (req.method === 'POST') {
         const b = log.at(-1).body;
+        if (opts.liveStalls) liveStalled = true; // like a busy WLED: live frames stop until asked again
         if ('on' in b) state.on = b.on;
         if ('bri' in b) state.bri = b.bri;
         if (b.seg) state.seg = b.seg.filter((s) => s.stop !== 0);
@@ -76,11 +97,36 @@ export function startMockWled(port = 8099, opts = {}) {
     if (files[path] !== undefined) return send(res, 200, files[path]);
     send(res, 404, 'Not found', 'text/plain');
   });
+  // WLED's WebSocket (/ws): after {"lv":true}, binary frames 'L', 1, then R,G,B per light.
+  server.on('upgrade', (req, socket) => {
+    if (!req.url.startsWith('/ws')) return socket.destroy();
+    const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    let timer;
+    socket.on('data', (d) => {
+      if ((d[0] & 0x0f) === 8) return socket.end(); // close
+      if (!timer && d.includes(Buffer.from('lv')) === false) {
+        // client frames are masked: unmask to look for {"lv":true}
+        const len = d[1] & 0x7f, off = len === 126 ? 4 : 2, mask = d.subarray(off, off + 4);
+        const text = Buffer.from(d.subarray(off + 4).map((b, i) => b ^ mask[i % 4])).toString();
+        if (!text.includes('"lv"')) return;
+      }
+      liveStalled = false;
+      timer ??= setInterval(() => {
+        if (liveStalled) return;
+        const payload = Buffer.from([0x4c, 1, ...liveColors().flat()]);
+        const head = payload.length < 126 ? Buffer.from([0x82, payload.length]) : Buffer.from([0x82, 126, payload.length >> 8, payload.length & 255]);
+        socket.write(Buffer.concat([head, payload]));
+      }, 40);
+    });
+    socket.on('close', () => clearInterval(timer));
+    socket.on('error', () => clearInterval(timer));
+  });
   server.listen(port);
   return { server, files, log, get state() { return state; }, get cfg() { return cfg; }, presets, url: `http://localhost:${port}` };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('mock-wled.mjs')) {
-  const m = startMockWled(+(process.argv[2] ?? 8099));
+  const m = startMockWled(+(process.argv[2] ?? 8099), { liveStalls: !!process.env.LIVE_STALLS });
   console.log(`Mock WLED on ${m.url}/eaveglow.htm`);
 }

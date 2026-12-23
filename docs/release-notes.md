@@ -14,6 +14,13 @@ Eaveglow is a simple phone app for WLED that lives on the controller itself. It'
 
 To update later, upload the new `eaveglow.htm.gz` over the old one. Your settings are kept.
 
+## New in 1.6.0
+
+- **Looks are about equally bright.** Every built-in look was measured on a real roofline, and the brightest ones (whites, chases, sparklers) are now turned down to about the brightness of a typical look, so switching looks no longer jumps from glaring to dim. You may want to raise your overall brightness a little.
+- **Dim looks are fuller.** Twinkles, meteors, fire, rain and drips use their densest settings. Popcorn looks became color pops, Bouncing Balls looks became meteors, Disco became moving color bands, and several color-wave looks now use Flow.
+- **Sunrise looks show right away,** instead of starting dark and taking minutes to fade in.
+- **Look brightness for your own looks.** The look editor has a brightness slider.
+
 ## New in 1.5.0
 
 - **NFL team looks.** All 32 teams in their colors, in a new NFL section with a chip for each division. Each look is named by city and colors.

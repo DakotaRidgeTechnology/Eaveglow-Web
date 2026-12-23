@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/gzip.mjs",
     "test": "vitest run",
-    "install-to": "node scripts/install.mjs"
+    "install-to": "node scripts/install.mjs",
+    "measure-looks": "vite-node scripts/measure-looks.ts --"
   },
   "dependencies": {
     "preact": "^10.29.8"

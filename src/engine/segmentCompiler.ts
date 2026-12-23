@@ -1,7 +1,7 @@
 // Turns a Look into WLED segments for a house layout (port of
 // lib/engine/segment_compiler.dart).
 import { previewColorsFor } from './library';
-import { BLACK, HouseLayout, Look, LookLayer, Rgb, SOLID_SPACING, WledSegment, effectiveZones, rgbEquals, targetMatches } from './model';
+import { BLACK, HouseLayout, Look, LookLayer, levelBri, Rgb, SOLID_SPACING, WledSegment, effectiveZones, rgbEquals, targetMatches } from './model';
 
 /** What an effect draws with, from WLED's own effect metadata (/json/fxdata). */
 export interface EffectColors {
@@ -151,7 +151,7 @@ export function compileLook(layout: HouseLayout, look: Look, catalog: EffectCata
       grp: spacing.lit,
       spc: spacing.skip,
       on: true,
-      bri: 255,
+      bri: levelBri(look),
       col: resolveColors(layer),
       fx,
       sx: layer.speed,
@@ -176,7 +176,7 @@ export function compileLook(layout: HouseLayout, look: Look, catalog: EffectCata
         grp: base.lit,
         spc: every * (base.lit + base.skip) - base.lit,
         on: true,
-        bri: 255,
+        bri: levelBri(look),
         col: resolveColors(overlay),
         fx,
         sx: overlay.speed,

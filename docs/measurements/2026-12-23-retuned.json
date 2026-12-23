@@ -1,0 +1,382 @@
+{
+ "measuredAt": "2026-12-23T22:51:26.748Z",
+ "wled": "16.0.1",
+ "leds": 889,
+ "bri": 128,
+ "spacing": {
+  "lit": 1,
+  "skip": 0
+ },
+ "looks": [
+  {
+   "id": "builtin.bulbs_twinkle",
+   "name": "Twinkling Bulbs",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.05111936422257102,
+   "still": 0.5036569675486285
+  },
+  {
+   "id": "builtin.icicles",
+   "name": "Icicles",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.06545829291386385,
+   "still": 0.3281137897003018
+  },
+  {
+   "id": "builtin.christmas_tree",
+   "name": "Tree Lights",
+   "effects": [
+    "Twinklefox"
+   ],
+   "output": 0.09830894404226871,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.santas_sleigh",
+   "name": "Santa's Sleigh",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.38346605576245163,
+   "still": 0.40171445579458653
+  },
+  {
+   "id": "builtin.spooky_eyes",
+   "name": "Spooky Eyes",
+   "effects": [
+    "Halloween Eyes"
+   ],
+   "output": 0.004668180786196859,
+   "still": 0.166854143232096
+  },
+  {
+   "id": "builtin.easter",
+   "name": "Easter",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.07762801256057444,
+   "still": 0.6115412180907884
+  },
+  {
+   "id": "builtin.july_4th_fireworks",
+   "name": "Fourth Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.0393747124488118,
+   "still": 0.5553055868016498
+  },
+  {
+   "id": "builtin.thanksgiving",
+   "name": "Thanksgiving",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.19145262611880415,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.rainbow",
+   "name": "Rainbow",
+   "effects": [
+    "Rainbow"
+   ],
+   "output": 0.22401249288068442,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.rainbow_chase",
+   "name": "Rainbow Chase",
+   "effects": [
+    "Theater Rainbow"
+   ],
+   "output": 0.09296247241086188,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.fireworks",
+   "name": "Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.00930008620622642,
+   "still": 0.16953346103818426
+  },
+  {
+   "id": "builtin.disco",
+   "name": "Disco",
+   "effects": [
+    "Dancing Shadows"
+   ],
+   "output": 0.02978133001233596,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.bouncing",
+   "name": "Bouncy Balls",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.01098612673415823,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.aurora",
+   "name": "Aurora",
+   "effects": [
+    "Aurora"
+   ],
+   "output": 0.13309264771573537,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.campfire",
+   "name": "Campfire",
+   "effects": [
+    "Fire 2012"
+   ],
+   "output": 0.062209119650108294,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.rain",
+   "name": "Rain",
+   "effects": [
+    "Rain"
+   ],
+   "output": 0.1101451156830475,
+   "still": 0.25331853148018674
+  },
+  {
+   "id": "builtin.sunrise",
+   "name": "Sunrise",
+   "effects": [
+    "Sunrise"
+   ],
+   "output": 0.5164439664392326,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.hw_witch_potion",
+   "name": "Witch's Potion",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.200834002878852,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hw_creepy_crawl",
+   "name": "Creepy Crawl",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.3836745291189655,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.hw_trick_or_treat",
+   "name": "Trick or Treat",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.010903465786086215,
+   "still": 0.36704838806986306
+  },
+  {
+   "id": "builtin.xm_snowflakes",
+   "name": "Snowflakes",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.07886791947593516,
+   "still": 0.532270535506993
+  },
+  {
+   "id": "builtin.xm_ugly_sweater",
+   "name": "Ugly Sweater",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.05835472274875999,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.xm_evergreen",
+   "name": "Evergreen & Gold",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.16980290677899285,
+   "still": 0.06375584577397522
+  },
+  {
+   "id": "builtin.ea_egg_hunt",
+   "name": "Egg Hunt",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.0072129626078586235,
+   "still": 0.5969337384660517
+  },
+  {
+   "id": "builtin.ea_bunny_hop",
+   "name": "Bunny Hop",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.020323482820515378,
+   "still": 0.6408470548448645
+  },
+  {
+   "id": "builtin.ea_sunrise",
+   "name": "Easter Sunrise",
+   "effects": [
+    "Sunrise"
+   ],
+   "output": 0.5164439664392326,
+   "still": 0.4228628057055293
+  },
+  {
+   "id": "builtin.j4_firecrackers",
+   "name": "Firecrackers",
+   "effects": [
+    "Popcorn"
+   ],
+   "output": 0.007271955305172396,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.tg_harvest",
+   "name": "Harvest Glow",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.2537914930691391,
+   "still": 0.4224526867279328
+  },
+  {
+   "id": "builtin.vd_love_bugs",
+   "name": "Love Bugs",
+   "effects": [
+    "Bouncing Balls"
+   ],
+   "output": 0.018713578931555005,
+   "still": 0.5868640604547551
+  },
+  {
+   "id": "builtin.sp_lucky_clover",
+   "name": "Lucky Clover",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.3142503400900813,
+   "still": 0.15792087562396792
+  },
+  {
+   "id": "builtin.ny_champagne",
+   "name": "Champagne Toast",
+   "effects": [
+    "Colortwinkles"
+   ],
+   "output": 0.09102076185374432,
+   "still": 0.4699419128121014
+  },
+  {
+   "id": "builtin.ny_countdown",
+   "name": "Midnight Fireworks",
+   "effects": [
+    "Fireworks"
+   ],
+   "output": 0.020616558744820747,
+   "still": 0.35000054214206927
+  },
+  {
+   "id": "builtin.magic_icicles",
+   "name": "Magic Icicles",
+   "effects": [
+    "Solid",
+    "Fairytwinkle"
+   ],
+   "output": 0.21133696134977834,
+   "still": 0.16018385563979665
+  },
+  {
+   "id": "builtin.galaxy",
+   "name": "Galaxy",
+   "effects": [
+    "Meteor Smooth"
+   ],
+   "output": 0.2584605971940789,
+   "still": 0.269631472712975
+  },
+  {
+   "id": "builtin.thanksgiving_harvest",
+   "name": "Harvest",
+   "effects": [
+    "Gradient"
+   ],
+   "output": 0.2557949957519127,
+   "still": 0.2625964524032548
+  },
+  {
+   "id": "builtin.thanksgiving_warm",
+   "name": "Warm Feast",
+   "effects": [
+    "Breathe"
+   ],
+   "output": 0.3032765327235575,
+   "still": 0.30918076936296107
+  },
+  {
+   "id": "builtin.thanksgiving_glow",
+   "name": "Autumn Glow",
+   "effects": [
+    "Twinkle"
+   ],
+   "output": 0.20757092653598314,
+   "still": 0.38385329119425293
+  },
+  {
+   "id": "builtin.disco_fever",
+   "name": "Disco Fever",
+   "effects": [
+    "Strobe"
+   ],
+   "output": 0.6666666666666664,
+   "still": 0.6666666666666666
+  },
+  {
+   "id": "builtin.rainbow_wave",
+   "name": "Rainbow Wave",
+   "effects": [
+    "Flow"
+   ],
+   "output": 0.34015532634192036,
+   "still": 0.4682663150672606
+  },
+  {
+   "id": "builtin.led_strip_rainbow",
+   "name": "LED Rainbow",
+   "effects": [
+    "Rainbow"
+   ],
+   "output": 0.2225231765293283,
+   "still": 0.3333333333333333
+  },
+  {
+   "id": "builtin.drip_rainbow",
+   "name": "Rainbow Drip",
+   "effects": [
+    "Drip"
+   ],
+   "output": 0.4009690771397739,
+   "still": 0.4682663150672606
+  }
+ ]
+}

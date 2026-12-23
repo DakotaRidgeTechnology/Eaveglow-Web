@@ -17,7 +17,7 @@ export function encodeLook(look: Look, zones: Zone[]): string {
         ? { kind: 'zones', zoneNames: target.zoneIds.map(nameOf).filter((n): n is string => !!n) }
         : target,
   }));
-  return SHARE_PREFIX + JSON.stringify({ v: 1, name: look.name, emoji: look.emoji, layers });
+  return SHARE_PREFIX + JSON.stringify({ v: 1, name: look.name, emoji: look.emoji, layers, ...(look.level ? { level: look.level } : {}) });
 }
 
 const int = (v: unknown, min: number, max: number, fallback: number) =>
@@ -69,7 +69,8 @@ export function decodeLook(text: string, zones: Zone[]): Look {
   }
   const name = typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 40) : 'Shared look';
   const emoji = typeof data.emoji === 'string' && data.emoji.length <= 8 ? data.emoji : '✨';
-  return { ...newCustomLook(), name, emoji, category: CUSTOM_CATEGORY, layers };
+  const level = Number(data.level);
+  return { ...newCustomLook(), name, emoji, category: CUSTOM_CATEGORY, layers, ...(level >= 1 && level <= 100 ? { level: Math.round(level) } : {}) };
 }
 
 function readTarget(t: any, zones: Zone[]): LayerTarget | null {

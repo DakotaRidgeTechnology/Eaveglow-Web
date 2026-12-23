@@ -350,6 +350,13 @@ export function LookEditor(props: { lookId?: string }) {
         <Slider label="Amount" left="🤏" right="🙌" value={layer.intensity} onChange={(intensity) => setLayer({ intensity })} />
       )}
 
+      <h3>Look brightness</h3>
+      <div class="row">
+        <span>🔅</span>
+        <input type="range" min={35} max={100} value={look.level ?? 100} aria-label="Look brightness" onInput={(e) => setLook({ ...look, level: +e.currentTarget.value })} />
+        <span>{look.level ?? 100}%</span>
+      </div>
+
       <h3>Light spacing</h3>
       <Toggle
         label="Use my house setting"

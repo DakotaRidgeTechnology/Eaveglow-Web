@@ -220,3 +220,16 @@ each day" on, every LED takes a turn:
   (`checkTimers` → `applyPreset` only records the preset), so the team look wins. If the app isn't opened for a
   few weeks, later games aren't written.
 - The build is near its 60 KB limit (terser minification now; ~1 KB to spare).
+
+## Look brightness levels
+
+A look's `level` (1–100 %, default 100) becomes the WLED segment brightness (`bri`) of every segment it
+makes; props multiply it with their own brightness. Looks give very different amounts of light: on a
+roofline measured with 889 lights (`docs/measurements/`), Cool White and the white chases gave 85–98 % of full
+output, the middle look 24 %, and sparse effects (Popcorn, Bouncing Balls, meteors) under 1 %.
+`scripts/measure-looks.ts` measures each look via WLED's live view (the `/ws` WebSocket's binary `L` frames, as
+WLED's Peek uses; `/json/live` is left out of standard builds), undoing gamma. `computeLevels` in
+`src/engine/lookLevels.ts` turns looks brighter than the median (flashes left out) down to it, never below
+35 %; flash effects stay at 100. Levels can't brighten a look, so the sparsest effects were retuned instead
+(densest settings; Sunrise at speed 0, which WLED shows as a static sun instead of a minutes-long fade from
+dark; dim Colorwaves looks moved to Flow).
